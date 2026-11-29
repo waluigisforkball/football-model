@@ -101,9 +101,12 @@ select{background:var(--bg3);border:1px solid var(--b1);border-radius:var(--r1);
 .bdgs{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .bdg{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--bg4);
      color:var(--t2);letter-spacing:.4px;text-transform:uppercase}
-.bdg.warn{background:var(--yd);color:var(--y)}
+.bdg.warn{background:var(--yd);color:var(--y);border:none;padding:3px 8px;font-size:12px;line-height:normal}
 .bdg.bad{background:var(--rd);color:var(--r)}
 .bdg.info{background:var(--bld);color:var(--bl)}
+.bestp{color:var(--t3)}
+.lnote{color:var(--y)}
+.mkt td small{color:var(--t3);font-size:12px}
 
 .sechead{font-size:13px;text-transform:uppercase;letter-spacing:.9px;color:var(--t3);
          font-weight:700;margin:20px 0 9px}
@@ -349,20 +352,97 @@ td.u small{display:block;font-size:12.5px;color:var(--t3);font-weight:400}
 .dv{position:relative;height:10px;background:var(--bg3);border-radius:999px}
 .dv i{position:absolute;top:0;height:10px;border-radius:999px}
 .dv i.mid{left:50%;top:-2px;width:2px;height:14px;background:var(--bg5);border-radius:0}
+
+/* cheat sheet */
+details.cs{grid-column:1/-1;background:var(--bg3);border-radius:var(--r1);cursor:default}
+details.cs>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--g)}
+details.cs>summary::-webkit-details-marker{display:none}
+details.cs>summary .cv{margin-left:auto;color:var(--t3);transition:transform .15s}
+details.cs[open]>summary .cv{transform:rotate(90deg)}
+.cs-c{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--gd);color:var(--g)}
+details.cs .cs-b{padding:0 12px 12px}
+.cs-t{margin-top:10px}.cs-t:first-child{margin-top:0}
+.cs-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13.5px;color:var(--t2);margin-bottom:4px}
+.cs-h b{font-family:var(--fc);font-size:18px;color:var(--t);letter-spacing:.2px}
+.cs-up{color:var(--g);font-weight:700}.cs-dn{color:#64b0ff;font-weight:700}
+.cs-f{font-size:12px;font-weight:600;padding:1px 6px;border-radius:6px;background:var(--rd);color:#ffd4d1}
+.cs-l{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"n n" "d p" "v v";align-items:center;gap:3px 10px;
+      padding:9px 10px;border-radius:9px;background:var(--bg2);margin-top:5px;font-size:14px}
+.cs-l[data-cs]{cursor:pointer}.cs-l[data-cs]:hover{outline:1px solid var(--b2)}
+.cs-l>.cs-n{grid-area:n;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-l .cs-m{color:var(--t3);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;font-weight:600;margin-left:4px}
+.cs-l>.e-dir{grid-area:d;white-space:nowrap}
+.cs-l>.cs-p{grid-area:p;font-size:14px;white-space:nowrap;text-align:right}
+.cs-v{grid-area:v;font-size:12.5px;font-weight:700}
+.cs-v.ag{color:var(--gr)}.cs-v.nu{color:var(--t3)}.cs-v.dis{color:var(--r)}.cs-v.nm{color:var(--t3);font-weight:500}
+.cs-l.dis,.cs-l.nm{opacity:.62}.cs-l.ag{box-shadow:inset 3px 0 0 var(--gr)}
+.cs-l.off{grid-template-areas:"n p";grid-template-columns:minmax(0,1fr) auto;color:var(--t3)}
+.cs-l.off>.cs-p{grid-area:p}
+.cs-note{font-size:12.5px;color:var(--t3);line-height:1.5;margin-top:10px}
+@media(min-width:761px){.cs-l{grid-template-columns:minmax(0,1fr) auto 190px 210px;grid-template-areas:"n d p v"}.cs-v{text-align:right}}
+
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn.bm{border-color:var(--b2)}
+@media(max-width:600px){.hbtns{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .hbtns .btn{font-size:14px;padding:7px 6px;min-height:40px}}
+textarea{color:var(--t)}
+/* rundown */
+.rd{max-height:58vh;overflow-y:auto;background:var(--bg);border:1px solid var(--b1);border-radius:var(--r1);padding:6px 14px}
+.rd-meta{font-size:13.5px;color:var(--t3);padding:8px 0;border-bottom:1px solid var(--b1)}
+.rd-cal{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;border-bottom:1px solid var(--b1)}
+.rd-cal span{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg3);color:var(--t2)}
+.rd-cal span.bad{background:var(--rd);color:var(--r)}
+.rd-p{display:grid;grid-template-columns:100px 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--bg3)}
+.rd-ev{font-family:var(--fc);font-size:25px;font-weight:700;line-height:1;grid-row:span 3}
+.rd-t{font-size:16px;color:var(--t)}.rd-t b{font-weight:700}
+.rd-s{font-size:13.5px;color:var(--t2);line-height:1.45}
+.rd-f{font-size:12.5px;color:var(--y)}
+.rd-h{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--t3);margin:16px 0 6px}
+.rd-g{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--bg3);font-size:14px}
+.rd-g b{font-family:var(--fc);font-size:18px}.rd-g .x{color:var(--t3);text-align:right}
+.rd-g .tl{grid-column:1/-1;color:var(--t2);font-size:13px}
+/* weather scale */
+.wxline{border-left:4px solid var(--wc,var(--b1))}
+.wxbar{flex:1 1 120px;max-width:160px;height:6px;border-radius:3px;background:linear-gradient(90deg,#0a84ff,#ff9f0a 50%,#ff453a);position:relative}
+.wxbar i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #000}
+/* bet maker */
+.bmc{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
+.bmrow{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.bmrow .lb{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);min-width:86px}
+.bmsl{flex:1;display:flex;align-items:center;gap:10px;min-width:240px}
+.bmsl small{font-size:13px;color:var(--t3);white-space:nowrap}
+.bmlegs{font-family:var(--fc);font-size:26px;font-weight:700;color:var(--g);min-width:84px;text-align:right}
+.tgl{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14.5px;color:var(--t2)}
+.tgl input{display:none}.tgl i{flex-shrink:0;width:42px;height:25px;border-radius:999px;background:var(--bg4);position:relative;transition:background .15s}
+.tgl i::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:left .15s}
+.tgl input:checked+i{background:var(--g)}.tgl input:checked+i::after{left:20px}
+.bmsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.bmsum .tv{font-size:27px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tgl span{display:block}
+.bmleg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 12px;border-radius:var(--r1);background:var(--bg3);margin-bottom:6px;cursor:pointer}
+.bmleg:hover{outline:1px solid var(--b2)}
+.bmleg .n{font-weight:600;font-size:15.5px}.bmleg .n small{color:var(--t3);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px;margin-left:5px}
+.bmleg .pr{font-family:var(--fc);font-size:21px;font-weight:700;text-align:right}
+.bmleg .s{grid-column:1/-1;font-size:13px;color:var(--t2)}
+.bmwarn{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:var(--r1);background:var(--yd);color:var(--t);margin-bottom:12px}
+.bmwarn.hot{background:var(--rd)}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.23</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.24</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
-    <button class="btn pull" id="bPull">↓ Pull odds</button>
-    <button class="btn" id="bRun">⧉</button>
-    <button class="btn" id="bSet">⚙</button>
-    <button class="btn" id="bGuide">?</button>
-    <button class="btn" id="bRefresh">↺</button>
+    <div class="hbtns">
+      <button class="btn pull" id="bPull" title="Fetch this week's prop odds (spends API credits)">↓ Pull odds</button>
+      <button class="btn bm" id="bBet" title="Build a parlay from the board at DraftKings prices">🎟 Bet maker</button>
+      <button class="btn" id="bRun" title="The week's edges as text you can copy">⧉ Rundown</button>
+      <button class="btn" id="bSet" title="Worker URL">⚙ Settings</button>
+      <button class="btn" id="bGuide" title="How the model works">? Guide</button>
+      <button class="btn" id="bRefresh" title="Reload all data (free)">↺ Refresh</button>
+    </div>
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="edges">Edges</button>
@@ -502,7 +582,7 @@ const S = { tab:'edges', week:null, weeks:[], games:[], rates:{}, prior:{},
             mktFilter:new Set(Object.keys(MKT)), sort:'time',
             loading:false, pulling:false, err:null, dataErr:[], game:null, gd:null, gdErr:null,
             roster:{ loaded:false, week:null, byName:new Map(), teams:new Set() },
-            logged:new Map(), logErr:null, rec:null, recErr:null, recFilter:'all',
+            csOpen:new Set(), logged:new Map(), logErr:null, rec:null, recErr:null, recFilter:'all',
             mr:null, mrErr:null, rkSort:'overall', rkDir:-1, rkView:null };
 
 S.rkView = store.get('nflslate.rkview', 'grid');
@@ -554,6 +634,30 @@ function devig(over, under){
   const s = po + pu;
   return { over:po/s, under:pu/s, fair:true, hold:+((s-1)*100).toFixed(2) };
 }
+
+/* Since worker v2.6 every prop is graded at DraftKings' line and price. The fair price
+   is each major book's own no-vig number at that line, then the median — not the best
+   over from one book against the best under from another, which understates the vig. */
+const DK = 'draftkings';
+const dkMode = () => !!(S.propsMeta && S.propsMeta.pricing);
+function fairOf(pr){
+  const dv = devig(pr.over, pr.under);
+  if (pr.fair_over === null || pr.fair_over === undefined) return dv;
+  return { over:pr.fair_over, under:1 - pr.fair_over, fair:true, hold:dv.fair ? dv.hold : null, books:pr.fair_books };
+}
+const BOOK_SHORT = { draftkings:'DK', fanduel:'FD', betmgm:'MGM', caesars:'CZR', williamhill_us:'CZR', espnbet:'ESPN',
+                     betrivers:'BR', pointsbetus:'PB', bovada:'BOV', betonlineag:'BOL', mybookieag:'MYB', lowvig:'LV', fanatics:'FAN' };
+const bookShort = b => b ? (BOOK_SHORT[b] || b.toUpperCase().slice(0, 4)) : '';
+/** "DK -115 · best -105 FD" — the best note only when another book beats the price you're quoted. */
+function priceTxt(pr, dir, price, book){
+  const best = dir === 'over' ? pr.best_over : pr.best_under, bb = dir === 'over' ? pr.best_over_book : pr.best_under_book;
+  let t = `${am(price)} ${bookShort(book)}`;
+  if (best !== null && best !== undefined && bb && bb !== book && best > price) t += ` <span class="bestp">· best ${am(best)} ${bookShort(bb)}</span>`;
+  return t;
+}
+/** DK's line next to the consensus when they differ: the number you'd bet isn't the market's middle. */
+const lineNote = pr => pr.cons_line !== undefined && pr.cons_line !== null && pr.cons_line !== pr.line
+  ? `DK line ${pr.line} · consensus ${pr.cons_line}` : '';
 
 /* ===================================================================== */
 /* RATES                                                                  */
@@ -1063,7 +1167,7 @@ function buildEdges(){
     if (!pj) continue;
 
     const pRaw = pOver(pj.mean, pj.sd, pr.line, pj.dist);
-    const dv = devig(pr.over, pr.under);
+    const dv = fairOf(pr);
     if (dv.over === null && dv.under === null) continue;
 
     /* The market prices these with information the model doesn't have. Weight the
@@ -1089,11 +1193,12 @@ function buildEdges(){
       cands.push({ dir:'under', p:1-pModelOver, fair:dv.under, price:pr.under, book:pr.under_book });
     if (!cands.length) continue;
     for (const c of cands) { c.ev = evPct(c.p, c.price); c.pts = (c.p - c.fair)*100; }
+    const sides = {}; for (const c of cands) sides[c.dir] = c;
     cands.sort((a,b) => b.ev - a.ev);
     const best = cands[0];
 
     out.push({
-      prop:pr, game:g, proj, pj, best, fair:dv, pOverModel:pModelOver,
+      prop:pr, game:g, proj, pj, best, sides, fair:dv, pOverModel:pModelOver,
       pRaw, opp, w, lowVol,
       badges: edgeBadges(pr, g, pj, best, dv),
     });
@@ -1195,6 +1300,7 @@ function edgeBadges(pr, g, pj, best, dv){
   if (pj.side.ol.sev >= 0.3) b.push(['warn','o-line']);
   if (Math.abs(best.pts) > 12) b.push(['bad','check inputs']);
   if (!dv.fair) b.push(['warn','1-sided']);
+  if (dkMode() && !pr.on_dk) b.push(['warn','not on DK']);
   if (pr.line_spread >= 2) b.push(['info','lines vary '+pr.line_spread]);
   return b;
 }
@@ -1749,7 +1855,8 @@ function matchBody(g){
       <td class="u"><b>${ord(m.rD)}</b><small>${pp(m.D.edge*100)} · ${m.D.games}g</small></td>
       <td class="hl"><span style="color:${m.gap >= 1 ? 'var(--g)' : m.gap <= -1 ? 'var(--bl)' : 'var(--t3)'}">${m.gap >= 1 ? 'Offense' : m.gap <= -1 ? 'Defense' : 'Even'}<br>${pp(m.gap)}</span></td>
       <td class="ypp">${m.projY.toFixed(1)} <span class="${gapCls((m.projY - m.lgY)*4)}">(${pp(m.projY - m.lgY, 1)})</span></td></tr>`).join('');
-  return `<div class="sec"><div class="rwrap" style="background:none;border:none">
+  const cs = cheatSheet(g, ms);
+  return `${cs.n ? `<div class="sec"><h3>Lines to look at</h3><div class="cs-b">${cs.html}</div></div>` : ''}<div class="sec"><div class="rwrap" style="background:none;border:none">
       <table class="mtbl"><tr><th>Matchup</th><th>Offense rank</th><th>Defense rank</th><th>Edge</th><th class="ypp">Yds/play</th></tr>${rows}</table></div></div>
     <div class="note">Ranks are out of 32 (1st = best at that job). Under each: points better (+) or worse (−) than average
       from the offense's side, and games played. <b>Edge</b> adds the two: who should win that part of the game and by how much.
@@ -1766,7 +1873,7 @@ function openMatch(id){
       <button class="btn" onclick="closeDetail()" aria-label="Close">✕</button></div>${matchBody(g)}
     <div class="sec" style="margin-top:16px"><a style="color:var(--g);cursor:pointer;font-weight:600"
       onclick="closeDetail();openGame('${g.game_id}')">Open game page ›</a></div>`;
-  $('detail').classList.add('open');
+  $('detail').classList.add('open'); wireCheat($('dpanel'));
 }
 
 /* ---- Team Ratings tab: Grid (default) · Table · Cards ---- */
@@ -1816,7 +1923,8 @@ function renderRatingsIn(){
     if (el.disabled) return; S.mrWin = el.dataset.win; store.set('nflslate.rkwin', S.mrWin); render(); });
   const mxs = document.getElementById('mxSort');
   if (mxs) mxs.onchange = () => { S.mxSort = mxs.value; store.set('nflslate.mxsort', S.mxSort); render(); };
-  document.querySelectorAll('.mxrow').forEach(el => el.onclick = () => openGame(el.dataset.g));
+  document.querySelectorAll('.mxrow').forEach(el => el.onclick = ev => { if (ev.target.closest('.cs')) return; openGame(el.dataset.g); });
+  wireCheat();
   document.querySelectorAll('[data-rk]').forEach(el => el.onclick = ev => {
     ev.stopPropagation();
     const k = el.dataset.rk;
@@ -1839,6 +1947,106 @@ function ratingsGrid(rk){
       </div>`; }).join('')}`;
 }
 
+
+/* ---- Cheat sheet: props that line up with a big ratings mismatch ----
+   Ratings are display-only, so this never changes a projection. A tile with a gap of
+   CS_MIN+ points suggests a direction (offense edge → over, defense edge → under) for the
+   players that unit runs through; each line then shows what the MODEL says about that
+   same direction, priced at DraftKings. Agreement is the interesting case. */
+const CS_MIN = 5;
+let _allRes = null, _csRows = [];
+/** Every graded prop across ALL markets (the chip filter is a view, not a verdict), with its board status. */
+function allEdges(){
+  if (_allRes) return _allRes;
+  const keep = S.mktFilter; S.mktFilter = new Set(Object.keys(MKT));
+  let res; try { res = buildEdges(); } finally { S.mktFilter = keep; }
+  const byKey = new Map(), tag = (list, t) => { for (const e of list || []) byKey.set(normName(e.prop.player) + '|' + e.prop.market, { e, t }); };
+  tag(res.all, 'ok'); tag(res.lowvol, 'low volume'); tag(res.suspect, 'quarantined');
+  return (_allRes = { res, byKey });
+}
+function csPlayers(team, unit){
+  const rows = usageBook(team).rows.filter(r => r.active), by = k => (a, b) => b.final[k] - a.final[k];
+  if (unit === 'rush') {
+    const rb = rows.filter(r => r.pos === 'RB').sort(by('carry_share'))[0];
+    return rb ? [[rb.name, 'player_rush_yds']] : [];
+  }
+  const qb = rows.filter(r => r.pos === 'QB').sort((a, b) => (b.starter ? 1 : 0) - (a.starter ? 1 : 0) || b.final.att_share - a.final.att_share)[0];
+  const rec = rows.filter(r => r.pos !== 'QB').sort(by('target_share')).slice(0, 2);
+  return [...(qb ? [[qb.name, 'player_pass_yds']] : []),
+          ...rec.flatMap(r => [[r.name, 'player_reception_yds'], [r.name, 'player_receptions']])];
+}
+function csVerdict(x, dir){
+  if (!x) return { cls:'nm', txt:'no model read' };
+  if (x.t !== 'ok') return { cls:'nm', txt:x.t };
+  const c = x.e.sides[dir];
+  if (!c) return { cls:'nm', txt:`no ${dir} price` };
+  const ev = `${c.ev > 0 ? '+' : ''}${R(c.ev,1)}% EV`;
+  if (c.ev >= S.minev) return { cls:'ag', txt:`model agrees · ${ev}` };
+  if (c.pts < -1)      return { cls:'dis', txt:`model disagrees · ${ev}` };
+  if (c.ev < -2)       return { cls:'dis', txt:`model OK, price too steep · ${ev}` };
+  return { cls:'nu', txt:`model neutral · ${ev}` };
+}
+/** One game's cheat sheet: { n, html }. n = number of leans (tiles + total). */
+function cheatSheet(g, ms){
+  if (!ms) return { n:0, html:'' };
+  const leans = ms.filter(m => Math.abs(m.gap) >= CS_MIN).sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
+  const out = [];
+  const have = S.props.length > 0;
+  const { byKey } = have ? allEdges() : { byKey:new Map() };
+  const propOf = (name, mk) => S.props.find(p => p.market === mk && normName(p.player) === normName(name) && p.game === g.away + '@' + g.home);
+  const line = (name, mk, dir) => {
+    const pr = propOf(name, mk);
+    const lbl = `<span class="cs-n">${esc(name)}<span class="cs-m">${MKT[mk].label}</span></span>`;
+    if (!pr) return `<div class="cs-l off">${lbl}<span class="cs-p">${have ? 'no line posted' : 'pull odds for lines'}</span></div>`;
+    const x = byKey.get(normName(pr.player) + '|' + mk), v = csVerdict(x, dir);
+    const price = dir === 'over' ? pr.over : pr.under, book = dir === 'over' ? pr.over_book : pr.under_book;
+    const i = x ? _csRows.push(x.e) - 1 : -1;
+    return `<div class="cs-l ${v.cls}" ${i >= 0 ? `data-cs="${i}" role="button" tabindex="0"` : ''}>${lbl}
+      <span class="e-dir ${dir}">${dir === 'over' ? 'O' : 'U'} ${pr.line}</span>
+      <span class="cs-p">${price === null || price === undefined ? '—' : priceTxt(pr, dir, price, book)}${dkMode() && !pr.on_dk ? ' <span class="bdg warn">not on DK</span>' : ''}</span>
+      <span class="cs-v ${v.cls}">${v.txt}</span></div>`;
+  };
+  for (const m of leans) {
+    const dir = m.gap > 0 ? 'over' : 'under', fl = mxFlags(m);
+    out.push(`<div class="cs-t"><div class="cs-h"><b>${m.off} ${UNIT_LBL[m.unit]}</b> ${ord(m.rO)} vs ${m.def} ${UNIT_LBL[m.unit]} D ${ord(m.rD)}
+        <span class="${m.gap > 0 ? 'cs-up' : 'cs-dn'}">${gapTxt(m.gap)} → lean ${dir.toUpperCase()}</span>
+        ${fl.map(f => `<span class="cs-f">⚑ ${f}</span>`).join('')}</div>
+      ${csPlayers(m.off, m.unit).map(([n, mk]) => line(n, mk, dir)).join('') || '<div class="cs-l off">No active players found for this unit.</div>'}</div>`);
+  }
+  // Game total: both offenses net ahead (or both behind), with at least one tile past the bar.
+  const net = t => ms.filter(m => m.off === t).reduce((a, m) => a + m.gap, 0);
+  const nA = net(g.away), nH = net(g.home);
+  const tDir = nA > 0 && nH > 0 && ms.some(m => m.gap >= CS_MIN) ? 'over'
+             : nA < 0 && nH < 0 && ms.some(m => m.gap <= -CS_MIN) ? 'under' : null;
+  if (tDir) {
+    const t = S.propsMeta && S.propsMeta.totals ? S.propsMeta.totals[g.away + '@' + g.home] : null;
+    const L = t ? t.line : g.total, mt = project(g).modelTotal;
+    const d = mt !== null && L !== null ? mt - L : null;
+    const v = d === null ? { cls:'nm', txt:'no model total' }
+      : (tDir === 'over' ? d : -d) >= 1 ? { cls:'ag', txt:`model agrees · ${R(mt,1)} vs ${L}` }
+      : (tDir === 'over' ? d : -d) <= -1 ? { cls:'dis', txt:`model disagrees · ${R(mt,1)} vs ${L}` }
+      : { cls:'nu', txt:`model neutral · ${R(mt,1)} vs ${L}` };
+    const price = t ? (tDir === 'over' ? t.over : t.under) : null, book = t ? (tDir === 'over' ? t.over_book : t.under_book) : null;
+    out.push(`<div class="cs-t"><div class="cs-h"><b>Game total</b> both offenses ${tDir === 'over' ? 'ahead' : 'behind'} of the defenses they face
+        <span class="${tDir === 'over' ? 'cs-up' : 'cs-dn'}">${pp(nA)} / ${pp(nH)} → lean ${tDir.toUpperCase()}</span></div>
+      <div class="cs-l ${v.cls}"><span class="cs-n">${g.away} @ ${g.home}<span class="cs-m">total</span></span>
+        <span class="e-dir ${tDir}">${tDir === 'over' ? 'O' : 'U'} ${L ?? '—'}</span>
+        <span class="cs-p">${t && price !== null ? priceTxt(t, tDir, price, book) : 'no DK price — pull odds'}</span>
+        <span class="cs-v ${v.cls}">${v.txt}</span></div></div>`);
+  }
+  if (!out.length) return { n:0, html:'' };
+  return { n: leans.length + (tDir ? 1 : 0), html: out.join('') + `<div class="cs-note">Ratings point the direction; the tag is what the model says
+    about that same side at ${dkMode() ? 'DraftKings' : 'the posted'} prices. <b>Agrees</b> = clears your Min EV. The ratings themselves never move a projection.</div>` };
+}
+function wireCheat(root){
+  (root || document).querySelectorAll('[data-cs]').forEach(el => el.onclick = ev => {
+    ev.stopPropagation(); const e = _csRows[+el.dataset.cs]; if (e) openEdgeObj(e); });
+  (root || document).querySelectorAll('details.cs').forEach(d => {
+    d.onclick = ev => ev.stopPropagation();
+    d.ontoggle = () => { if (d.open) S.csOpen.add(d.dataset.g); else S.csOpen.delete(d.dataset.g); };
+  });
+}
+
 /* ---- Matchups view: every game this week, four head-to-heads each, ranks up front ---- */
 function mxFlags(m){
   const f = [], d = defInjuries(m.def);
@@ -1850,6 +2058,12 @@ function mxFlags(m){
     const n = d.players.filter(x => x.unit !== 'sec').length; if (n) f.push(`${n} DL/LB out`);
   }
   return f;
+}
+function csBlock(g, ms){
+  const c = cheatSheet(g, ms);
+  if (!c.n) return '';
+  return `<details class="cs" data-g="${esc(g.game_id)}" ${S.csOpen.has(g.game_id) ? 'open' : ''}><summary>Lines to look at
+    <span class="cs-c">${c.n} lean${c.n > 1 ? 's' : ''}</span><span class="cv">›</span></summary><div class="cs-b">${c.html}</div></details>`;
 }
 function ratingsMatchups(){
   const gs = S.games.map(g => ({ g, ms: matchups(g) })).filter(x => x.ms);
@@ -1872,7 +2086,7 @@ function ratingsMatchups(){
         <div class="mxt">${teamBadge(g.away, 28)}<span>${g.away}</span><span class="at">@</span>${teamBadge(g.home, 28)}<span>${g.home}</span></div>
         <div class="mxs"><span>${fmtKick(g)}</span><span>${spreadTxt(g)} · o/u ${g.total ?? '—'}</span><span class="mxb">gap <b>${big.toFixed(1)}</b></span></div>
       </div>
-      <div class="mxc">${ms.map(cell).join('')}</div></div>`).join('')}
+      <div class="mxc">${ms.map(cell).join('')}</div>${csBlock(g, ms)}</div>`).join('')}
     <div class="note" style="margin-top:10px">Each tile: that offense's rank vs the defense it faces (out of 32), and the edge in points
       (▲ offense, ▼ defense). Outlined = the game's biggest mismatch. <b>⚑ flags</b> are this week's Out/Doubtful starters on the units in
       that tile — the ratings don't know about them. Tap a game for its page.</div>`;
@@ -2024,7 +2238,8 @@ function edgeRow(e, i){
         <span class="e-mkt">${MKT[p.market].label}</span>
         <span class="e-dir ${b.dir}">${b.dir.toUpperCase()} ${p.line}</span>
       </div>
-      <div class="e-sub">proj <b>${R(e.pj.mean,1)}</b> · <span class="glink" data-g="${e.game.game_id}" title="Open game page">${p.game} ›</span> · ${am(b.price)}${b.book?' '+b.book:''}
+      <div class="e-sub">proj <b>${R(e.pj.mean,1)}</b> · <span class="glink" data-g="${e.game.game_id}" title="Open game page">${p.game} ›</span> · ${priceTxt(p, b.dir, b.price, b.book)}
+        ${lineNote(p) ? `· <span class="lnote">${lineNote(p)}</span>` : ''}
         · model ${Math.round(b.p*100)}% vs fair ${Math.round(b.fair*100)}% · ${Math.round(e.opp)} opp, ${Math.round(e.w*100)}% weight</div>
       ${e.badges.length?`<div class="bdgs">${e.badges.map(x=>`<span class="bdg ${x[0]}">${x[1]}</span>`).join('')}</div>`:''}
     </div>
@@ -2073,8 +2288,9 @@ function card(g){
   const nE = _slateEdges[g.game_id] || 0;
   const wx = S.wx[g.game_id], c = [...injChips(g)];
   if (p.wf.indoor) c.push(['','dome']);
-  else if (wx && wx.wind >= 13) c.push(['w',wx.wind+' mph wind']);
-  else if (wx) c.push(['',wx.wind+' mph · '+wx.temp+'°']);
+  else if (wx) { const t = wxT(p.wf);
+    c.push(['', (t >= 0.6 ? '⚠ ' : '') + wx.wind + ' mph' + (t ? ' wind' : ' · ' + wx.temp + '°'),
+            `background:${wxColor(t, t ? .22 : .14)};color:${t ? wxColor(t) : '#8ec5ff'}`]); }
   if (g.div_game) c.push(['','div']);
   if (g.location === 'Neutral') c.push(['o','neutral']);
   for (const t of [g.home,g.away]) if (S.oline[t] && S.oline[t].severity >= 0.3)
@@ -2100,7 +2316,7 @@ function card(g){
         <div class="tm-r"><span>rush yds</span><span>${R(x[0].rush_yards,0)}</span></div>
       </div>`).join('')}</div>
     ${matchStrip(g)}
-    <div class="chips" style="align-items:center">${c.map(x=>`<span class="chip ${x[0]}">${x[1]}</span>`).join('')}<span class="card-go">Game page ›</span></div>
+    <div class="chips" style="align-items:center">${c.map(x=>`<span class="chip ${x[0]}" ${x[2] ? `style="${x[2]}"` : ''}>${x[1]}</span>`).join('')}<span class="card-go">Game page ›</span></div>
   </div>`;
 }
 
@@ -2120,7 +2336,7 @@ function dataAgeTxt(){
 
 let _edges = null;
 function render(){
-  _qbc = new Map(); _dfc = new Map();
+  _qbc = new Map(); _dfc = new Map(); _allRes = null; _csRows = [];
   $('wLbl').textContent = S.week ? 'Week '+S.week : 'Week —';
   $('minevV').textContent = (S.minev>0?'+':'')+S.minev.toFixed(1)+'%';
   $('anchorV').textContent = S.anchor+'%'; $('anchorV2').textContent = S.anchor+'%';
@@ -2164,7 +2380,9 @@ function render(){
     oddsTxt = `<span class="${stale?'stale':''}">odds ${mins<1?'just now':mins+'m ago'}`
             + ` · ${S.props.length} props`
             + (S.propsMeta.credits_remaining!==null&&S.propsMeta.credits_remaining!==undefined
-               ? ` · ${S.propsMeta.credits_remaining} credits left`:'')+`</span>`;
+               ? ` · ${S.propsMeta.credits_remaining} credits left`:'')+`</span>`
+            + (dkMode() ? `<span>priced at DraftKings · ${S.props.filter(p => p.on_dk).length} of ${S.props.length} on DK</span>`
+                        : `<span class="stale">odds pulled before DK pricing — Pull odds → Force refresh</span>`);
   }
   if (S.logged.size) oddsTxt += `<span>${S.logged.size} logged${[...S.logged.values()].some(p => p.bet) ? ' · '+[...S.logged.values()].filter(p => p.bet).length+' bet' : ''}</span>`;
   if (S.logErr) oddsTxt += `<span style="color:var(--r)">✕ logging failed (${S.logErr}) — redeploy the worker?</span>`;
@@ -2349,6 +2567,20 @@ function wireRecord(){
 }
 
 /* ---------- detail panels ---------- */
+function marketHtml(p){
+  if (!dkMode()) return `Consensus line ${p.line} from ${p.books} book${p.books===1?'':'s'}.
+    ${p.n_lines>1?`Books posted ${p.n_lines} different lines spanning ${p.line_spread} — shop this one.`:''}
+    Best over ${am(p.over)}${p.over_book?' ('+p.over_book+')':''}, best under ${am(p.under)}${p.under_book?' ('+p.under_book+')':''}.
+    <br><span style="color:var(--y)">These odds were pulled before DraftKings pricing — Pull odds → Force refresh to grade at DK.</span>`;
+  const row = (l, o, ob, u, ub) => `<tr><td>${l}</td><td>${am(o)}${ob ? ' <small>'+bookShort(ob)+'</small>' : ''}</td><td>${am(u)}${ub ? ' <small>'+bookShort(ub)+'</small>' : ''}</td></tr>`;
+  return `<table class="mkt"><tr><th></th><th>over ${p.line}</th><th>under ${p.line}</th></tr>
+      ${p.on_dk ? row('DraftKings', p.over, null, p.under, null) : `<tr><td>DraftKings</td><td colspan="2" style="color:var(--y)">not posted — graded at the best price elsewhere</td></tr>`}
+      ${row('Best anywhere', p.best_over, p.best_over_book, p.best_under, p.best_under_book)}
+      ${p.fair_over !== null && p.fair_over !== undefined ? `<tr><td>Fair (no vig)</td><td>${Math.round(p.fair_over*100)}%</td><td>${Math.round((1-p.fair_over)*100)}%</td></tr>` : ''}</table>
+    <div style="margin-top:8px">${p.cons_line !== p.line ? `DraftKings is at <b>${p.line}</b>; the consensus line is ${p.cons_line}. Graded at DK's number. ` : ''}
+      Fair price is the median of ${p.fair_books || 0} book${p.fair_books===1?'':'s'}' own no-vig odds at ${p.line}.
+      ${p.n_lines>1?`Books posted ${p.n_lines} different lines spanning ${p.line_spread}.`:''}</div>`;
+}
 function openEdge(i){ const e = _edges[i]; if (e) openEdgeObj(e); }
 function betBtnHtml(e){
   const i = _edges.indexOf(e);
@@ -2374,7 +2606,7 @@ function openEdgeObj(e){
 
     <div class="sec"><h3>The claim</h3>
       <div class="note"><b style="color:var(--t);font-size:16px">${b.dir.toUpperCase()} ${p.line} ${MKT[p.market].label}</b>
-        at ${am(b.price)}${b.book?' ('+b.book+')':''} · ${p.game}<br>
+        at ${priceTxt(p, b.dir, b.price, b.book)} · ${p.game}<br>
         Model projects <b style="color:var(--g)">${R(pj.mean,1)}</b>${pj.dist==='poisson'?'':', standard deviation '+R(pj.sd,1)}, scored as a ${pj.dist} outcome.
         Raw model probability is ${Math.round((b.dir==='over'?e.pRaw:1-e.pRaw)*100)}%, but it stands on only
         ${Math.round(e.opp)} opportunit${Math.round(e.opp)===1?'y':'ies'}, so it carries
@@ -2382,7 +2614,8 @@ function openEdgeObj(e){
         <b>${Math.round(b.p*100)}%</b> against a devigged fair price of
         <b>${Math.round(b.fair*100)}%</b> — an edge of ${R(b.pts,1)} probability points,
         worth ${R(b.ev,1)}% per dollar at this price.
-        ${e.fair.fair?`Book hold on this market: ${e.fair.hold}%.`:'Only one side quoted — the fair price still carries vig, so this edge is overstated.'}
+        ${!e.fair.fair ? 'Only one side quoted — the fair price still carries vig, so this edge is overstated.'
+          : e.fair.hold !== null && e.fair.hold !== undefined ? `${p.on_dk ? 'DraftKings' : 'Book'} hold on this prop: ${e.fair.hold}%.` : ''}
       </div></div>
 
     ${whyHtml(e)}
@@ -2410,11 +2643,7 @@ function openEdgeObj(e){
       </table></div>
 
     <div class="sec"><h3>Market</h3>
-      <div class="note">Consensus line ${p.line} from ${p.books} book${p.books===1?'':'s'}.
-        ${p.n_lines>1?`Books posted ${p.n_lines} different lines spanning ${p.line_spread} — shop this one.`:''}
-        Best over ${am(p.over)}${p.over_book?' ('+p.over_book+')':''},
-        best under ${am(p.under)}${p.under_book?' ('+p.under_book+')':''}.
-      </div></div>
+      <div class="note">${marketHtml(p)}</div></div>
 
     <div class="sec"><h3>Game <a style="float:right;color:var(--g);cursor:pointer;text-transform:none;letter-spacing:0;font-weight:600"
         onclick="closeDetail();openGame('${e.game.game_id}')">Open game page ›</a></h3>
@@ -2634,15 +2863,26 @@ function gameStatusDay(g){
   return k.toLocaleDateString('en-US', { weekday:'long' });
 }
 
+/* Weather scale, driven by the model's own wind factor: 0 = no effect (blue), the cap
+   (passing efficiency −18%, ~26 mph) = red. Above 60% of the cap it's a high-wind alert. */
+const WX_CAP = 0.18;
+const wxT = wf => wf.indoor ? 0 : clamp((1 - wf.mult) / WX_CAP, 0, 1);
+function wxColor(t, a){
+  const mix = (x, y, k) => Math.round(x + (y - x) * k);
+  const [c0, c1] = t < 0.5 ? [[10,132,255],[255,159,10]] : [[255,159,10],[255,69,58]], k = t < 0.5 ? t*2 : (t-0.5)*2;
+  const c = c0.map((v, i) => mix(v, c1[i], k));
+  return a === undefined ? `rgb(${c})` : `rgba(${c},${a})`;
+}
 function weatherLine(g, p){
   const wx = S.wx[g.game_id];
   if (p.wf.indoor) return `<div class="gbox wxline"><span>Indoors</span><span style="color:var(--t3);font-family:var(--fb)">no weather adjustment</span></div>`;
   if (!wx) return `<div class="gbox wxline"><span style="color:var(--t3);font-family:var(--fb)">Forecast not available yet (${g.roof||'outdoors'})</span></div>`;
-  const hit = p.wf.mult < 1;
-  return `<div class="gbox wxline ${hit?'hit':''}"><span>💨 ${wx.wind} mph</span><span>🌡 ${wx.temp}°F</span>
+  const t = wxT(p.wf), cut = Math.round((1-p.wf.mult)*100), col = wxColor(t);
+  const msg = t === 0 ? 'no passing adjustment' : t >= 0.6 ? `⚠ high wind — passing efficiency −${cut}% in the model` : `wind trims passing efficiency ${cut}% in the model`;
+  return `<div class="gbox wxline" style="--wc:${col}"><span>💨 ${wx.wind} mph</span><span>🌡 ${wx.temp}°F</span>
     ${wx.precip !== null && wx.precip !== undefined ? `<span>☔ ${wx.precip}%</span>` : ''}
-    <span style="color:${hit?'var(--bl)':'var(--t3)'};font-family:var(--fb)">${hit
-      ? `wind trims passing efficiency ${Math.round((1-p.wf.mult)*100)}% in the model` : 'no passing adjustment'}</span></div>`;
+    <span class="wxbar" title="Wind effect on passing: none (blue) to severe (red)"><i style="left:calc(${Math.round(t*100)}% - 2px)"></i></span>
+    <span style="color:${col};font-family:var(--fb);font-weight:${t >= 0.6 ? 700 : 500}">${msg}</span></div>`;
 }
 
 function propsBody(g){
@@ -2715,6 +2955,7 @@ function renderGame(){
     const c = ev.target.closest('circle'); if (c) mc.querySelector('.mc-r').textContent = c.dataset.t;
   }));
   document.querySelectorAll('.prow').forEach(el => el.onclick = () => { const e = _gameRows[+el.dataset.i]; if (e) openEdgeObj(e); });
+  wireCheat();
   window.scrollTo(0, 0);
 }
 
@@ -2736,9 +2977,10 @@ function rundown(){
   if (!res.priced || !res.priced.length) L.push('No edges clear the threshold.');
   else for (const e of res.priced){
     const b = e.best, p = e.prop;
-    L.push(`${b.ev>0?'+':''}${R(b.ev,1)}%  ${p.player} ${b.dir.toUpperCase()} ${p.line} ${MKT[p.market].label}  ${am(b.price)}`);
+    L.push(`${b.ev>0?'+':''}${R(b.ev,1)}%  ${p.player} ${b.dir.toUpperCase()} ${p.line} ${MKT[p.market].label}  ${am(b.price)} ${bookShort(b.book)}`);
     L.push(`        proj ${R(e.pj.mean,1)} · ${p.game} · ${Math.round(b.p*100)}% vs ${Math.round(b.fair*100)}% fair · ${R(b.pts,1)} pts`);
     if (e.badges.length) L.push('        flags: ' + e.badges.map(x=>x[1]).join(', '));
+    if (lineNote(p)) L.push('        ' + lineNote(p));
     L.push('');
   }
   L.push('', '--- SLATE ---', '');
@@ -2749,6 +2991,132 @@ function rundown(){
     L.push(`     ${g.home}: ${R(p.home.att,0)} att / ${R(p.home.pass_yards,0)} pyd · ${R(p.home.carries,0)} car / ${R(p.home.rush_yards,0)} ryd`);
   }
   return L.join('\n');
+}
+
+
+/* ===================================================================== */
+/* BET MAKER — builds a parlay from the board at DraftKings prices.        */
+/* Lottery slider: left = 2 legs from only the strongest, cleanest edges;   */
+/* right = up to 15 legs, dipping into smaller edges and plus money.        */
+/* Every number shown is honest: DK payout, the model's chance of hitting,  */
+/* the market's chance, and EV. Errors compound across legs, so the        */
+/* 15-leg end is a lottery ticket by design.                                */
+/* ===================================================================== */
+S.bm = Object.assign({ lot:20, off:[], sgp:false }, store.get('nflslate.bm', {}));
+const lerp = (a, b, t) => a + (b - a) * t;
+/** Kickoff window for a game: Thu · Fri · Sat · Sun 1PM · Sun 4PM · SNF · MNF. */
+function slotOf(g){
+  const d = (g.weekday || '').slice(0, 3), h = +((g.gametime || '13:00').split(':')[0]);
+  if (d === 'Sun') return h < 15 ? ['sun1', 'Sun 1PM'] : h < 19 ? ['sun4', 'Sun 4PM'] : ['snf', 'SNF'];
+  if (d === 'Mon') return ['mnf', 'MNF'];
+  if (d === 'Thu') return ['thu', 'Thu'];
+  return [d.toLowerCase() || 'oth', d || 'Other'];
+}
+const decOf = a => 1 + payout(a);
+const amOf = dec => dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1));
+const amBig = v => (v > 0 ? '+' : '') + v.toLocaleString();
+const oneIn = p => p <= 0 ? '—' : p >= 0.5 ? `${Math.round(p*100)}%` : `1 in ${(1/p) >= 100 ? Math.round(1/p).toLocaleString() : (1/p).toFixed(1)}`;
+
+/** The rules the slider sets. */
+function bmRules(){
+  const L = S.bm.lot / 100;
+  return { L, legs: Math.round(2 + 13 * L),
+           minEv: +lerp(Math.max(S.minev, 3), 1, L).toFixed(1),
+           maxPlus: Math.round(lerp(150, 300, L)),
+           allowWarn: L >= 0.35 };
+}
+function buildTicket(){
+  const ru = bmRules(), now = Date.now();
+  const byGame = new Map(S.games.map(g => [g.away + '@' + g.home, g]));
+  const pool = allEdges().res.all.filter(e => {
+    const b = e.best, pr = e.prop, g = byGame.get(pr.game);
+    if (!g || S.bm.off.indexOf(slotOf(g)[0]) >= 0) return false;
+    if (pr.commence && Date.parse(pr.commence) <= now) return false;
+    if (dkMode() && !pr.on_dk) return false;                          // DK prices only
+    if (b.ev < ru.minEv || b.price > ru.maxPlus || b.price < -250) return false;
+    if (e.badges.some(x => x[0] === 'bad')) return false;             // questionable, check inputs, market lean
+    if (!ru.allowWarn && e.badges.some(x => x[0] === 'warn')) return false;
+    return true;
+  });
+  // Conservative end favors legs that hit more often; the lottery end ranks on EV alone.
+  const score = e => e.best.ev * Math.pow(e.best.p / 0.5, 3 * (1 - ru.L));
+  pool.sort((a, b) => score(b) - score(a));
+  const legs = [], players = new Set(), games = new Map();
+  for (const e of pool) {
+    if (legs.length >= ru.legs) break;
+    const pk = normName(e.prop.player), gk = e.prop.game;
+    if (players.has(pk)) continue;                                    // one leg per player, always
+    if (!S.bm.sgp && games.has(gk)) continue;
+    legs.push(e); players.add(pk); games.set(gk, (games.get(gk) || 0) + 1);
+  }
+  const dec = legs.reduce((a, e) => a * decOf(e.best.price), 1);
+  const pM = legs.reduce((a, e) => a * e.best.p, 1), pF = legs.reduce((a, e) => a * e.best.fair, 1);
+  return { ru, legs, pool:pool.length, dec, pM, pF, ev:(pM * dec - 1) * 100,
+           sameGame: [...games.values()].some(n => n > 1) };
+}
+function bmTicketHtml(){
+  if (!S.props.length) return `<div class="empty">No odds loaded for Week ${S.week}. Press <b>↓ Pull odds</b> first.</div>`;
+  const t = buildTicket(), ru = t.ru;
+  if (t.legs.length < 2) return `<div class="empty"><b>Not enough qualifying legs.</b><br><br>${t.pool} edge${t.pool===1?'':'s'} pass the rules at this setting
+    (EV ≥ +${ru.minEv}%, no bigger than +${ru.maxPlus}${ru.allowWarn ? '' : ', no warning badges'}, DraftKings prices, games not started).
+    Slide toward the lottery end or turn more kickoff windows on.</div>`;
+  const short = t.legs.length < ru.legs;
+  const tile = (l, v, sub, col) => `<div class="tile"><div class="tl">${l}</div><div class="tv" style="color:${col||'var(--t)'}">${v}</div><div class="ts">${sub}</div></div>`;
+  const est = t.sameGame ? ' (estimate)' : '';
+  const n = t.legs.length;
+  const warn = n >= 8 ? `<div class="bmwarn hot"><b>Lottery ticket.</b> Every leg's edge is a small, uncertain number, and ${n} of them multiply —
+      a little model error on each compounds into a lot. Expect this to miss almost every time; the EV is real only if every edge is.</div>`
+    : n >= 4 ? `<div class="bmwarn">Small edges multiply across ${n} legs, and so do the model's mistakes. Treat the EV as optimistic.</div>` : '';
+  return `<div class="bmsum">
+      ${tile('DK payout' + est, amBig(amOf(t.dec)), `$10 wins $${Math.round((t.dec - 1) * 10).toLocaleString()}`, 'var(--g)')}
+      ${tile("Model's chance", oneIn(t.pM), `${(t.pM*100).toFixed(t.pM < 0.01 ? 2 : 1)}%`)}
+      ${tile("Market's chance", oneIn(t.pF), 'no-vig fair odds')}
+      ${tile('EV', `${t.ev > 0 ? '+' : ''}${R(t.ev, 1)}%`, 'per dollar, if the edges are right', t.ev > 0 ? 'var(--gr)' : 'var(--r)')}
+    </div>${warn}
+    ${t.sameGame ? `<div class="bmwarn">Same-game legs: DraftKings reprices these for correlation, so the real payout will differ — usually lower. Payout and chances above treat the legs as independent.</div>` : ''}
+    ${short ? `<div class="note" style="margin-bottom:8px;color:var(--y)">Only ${n} of ${ru.legs} legs qualify${S.bm.sgp ? '' : ' with one leg per game'} — slide right or open more windows for more.</div>` : ''}
+    ${t.legs.map((e, i) => { const b = e.best, p = e.prop;
+      return `<div class="bmleg" data-bl="${i}"><div class="n">${esc(p.player)}<small>${MKT[p.market].label}</small></div>
+        <div class="pr">${am(b.price)}</div>
+        <div class="s"><span class="e-dir ${b.dir}">${b.dir.toUpperCase()} ${p.line}</span> · ${p.game} · ${slotOf(e.game)[1]} ·
+          model ${Math.round(b.p*100)}% vs fair ${Math.round(b.fair*100)}% · <span style="color:${evColor(b.ev)}">${b.ev>0?'+':''}${R(b.ev,1)}% EV</span></div></div>`; }).join('')}
+    <div class="note" style="margin-top:10px">Built from ${t.pool} qualifying edges: EV ≥ +${ru.minEv}%, priced −250 to +${ru.maxPlus},
+      ${ru.allowWarn ? 'warning badges allowed' : 'no warning badges'}, never a questionable player or a flagged market, one leg per player${S.bm.sgp ? '' : ' and per game'}.
+      Tap a leg for its full breakdown.</div>`;
+}
+let _bmLegs = [];
+function renderBmTicket(){
+  _bmLegs = S.props.length ? buildTicket().legs : [];
+  $('bmTicket').innerHTML = bmTicketHtml();
+  const ru = bmRules();
+  $('bmLegs').textContent = ru.legs + ' legs';
+  $('bmTicket').querySelectorAll('[data-bl]').forEach(el => el.onclick = () => { const e = _bmLegs[+el.dataset.bl]; if (e) { closeModal(); openEdgeObj(e); } });
+}
+function openBetMaker(){
+  _qbc = new Map(); _dfc = new Map(); _allRes = null;
+  const slots = new Map();
+  for (const g of S.games) if (!(g.home_score !== null && g.home_score !== undefined)) { const [k, l] = slotOf(g); slots.set(k, l); }
+  showModal(`<h2>🎟 Bet maker</h2>
+    <p style="margin-bottom:14px">Builds a parlay from the board at DraftKings prices. Slide right for more legs and a bigger, longer-shot payout.</p>
+    <div class="bmc">
+      <div class="bmrow"><span class="lb">Risk</span><div class="bmsl"><small>Safer</small>
+        <input type="range" id="bmLot" min="0" max="100" step="5" value="${S.bm.lot}"><small>Lottery ticket</small></div>
+        <span class="bmlegs" id="bmLegs"></span></div>
+      <div class="bmrow"><span class="lb">Kickoffs</span><div class="fchips" id="bmSlots">${[...slots].map(([k, l]) =>
+        `<span class="fchip ${S.bm.off.indexOf(k) < 0 ? 'on' : ''}" data-slot="${k}">${l}</span>`).join('') || '<span class="note">No games left this week.</span>'}</div></div>
+      <div class="bmrow"><span class="lb">Same game</span><label class="tgl"><input type="checkbox" id="bmSgp" ${S.bm.sgp ? 'checked' : ''}><i></i>
+        <span>Allow more than one leg from a game<br><span style="color:var(--t3);font-size:13px">DK reprices these, so the payout becomes an estimate</span></span></label></div>
+    </div>
+    <div id="bmTicket"></div>
+    <div style="margin-top:14px"><button class="btn" onclick="closeModal()">Close</button></div>`);
+  const save = () => { store.set('nflslate.bm', S.bm); renderBmTicket(); };
+  $('bmLot').oninput = e => { S.bm.lot = +e.target.value; save(); };
+  $('bmSgp').onchange = e => { S.bm.sgp = e.target.checked; save(); };
+  $('bmSlots').onclick = ev => { const el = ev.target.closest('[data-slot]'); if (!el) return;
+    const k = el.dataset.slot, i = S.bm.off.indexOf(k);
+    if (i >= 0) S.bm.off.splice(i, 1); else S.bm.off.push(k);
+    el.classList.toggle('on'); save(); };
+  renderBmTicket();
 }
 
 /* ===================================================================== */
@@ -2764,6 +3132,7 @@ function syncRoute(){
 }
 window.addEventListener('hashchange', syncRoute);
 $('bRefresh').onclick = () => { S.rec = null; load(); };
+$('bBet').onclick = openBetMaker;
 $('minev').oninput = e => { S.minev = +e.target.value; render(); };
 $('anchor').oninput = e => { S.anchor = +e.target.value; render(); };
 $('anchor2').oninput = e => { S.anchor = +e.target.value; render(); };
@@ -2786,7 +3155,7 @@ $('bPull').onclick = () => {
   const age = S.propsMeta ? Math.round((S.propsMeta.age_s||0)/60) : null;
   showModal(`<h2>Pull player props</h2>
     <p>Fetches pass yards, rush yards, receiving yards and receptions for every game this week.</p>
-    <p><b>Cost: about 4 credits per game</b> — roughly 64 for a full slate.
+    <p><b>Cost: about 4 credits per game</b> — roughly 64 for a full slate, plus 1 for every game's total (used by the cheat sheet).
        ${age!==null?`Cached data is ${age} minute${age===1?'':'s'} old.`:'Nothing cached for this week yet.'}</p>
     <p>Cached results under an hour old are returned free. Force refresh ignores the cache and spends credits.</p>
     <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
@@ -2796,10 +3165,32 @@ $('bPull').onclick = () => {
     </div>`);
 };
 
+/** Same content as rundown(), laid out to read on screen. Copy still gives the plain text. */
+function rundownHtml(){
+  const meta = `<div class="rd-meta">Week ${S.week} (${SEASON}) · anchor ${S.anchor}% · min EV +${S.minev}% · ${S.lastn>=99?'season':'last '+S.lastn} window${dkMode() ? ' · DraftKings prices' : ''}</div>`;
+  if (!Object.keys(S.pPrior.players || {}).length || !Object.keys(S.pRates.players || {}).length)
+    return meta + '<div class="empty">Board withheld — player data failed to load.</div>';
+  const res = buildEdges();
+  const cal = res.cal ? `<div class="rd-cal">${res.cal.rows.map(r => `<span class="${r.bad?'bad':''}">${MKT[r.market].label} ${r.enough ? (r.bias>0?'+':'')+R(r.bias,1) : 'n/a'}${r.bad?' ⚠':''}</span>`).join('')}</div>` : '';
+  const plays = !res.priced || !res.priced.length ? '<div class="empty" style="padding:24px">No edges clear the threshold.</div>'
+    : res.priced.map(e => { const b = e.best, p = e.prop;
+      return `<div class="rd-p"><div class="rd-ev" style="color:${evColor(b.ev)}">${b.ev>0?'+':''}${R(b.ev,1)}%</div>
+        <div class="rd-t"><b>${esc(p.player)}</b> <span class="e-dir ${b.dir}">${b.dir.toUpperCase()} ${p.line}</span> ${MKT[p.market].label} · <b>${am(b.price)}</b> ${bookShort(b.book)}</div>
+        <div class="rd-s">proj ${R(e.pj.mean,1)} · ${p.game} · ${Math.round(b.p*100)}% vs ${Math.round(b.fair*100)}% fair · ${R(b.pts,1)} pts${lineNote(p) ? ' · '+lineNote(p) : ''}</div>
+        ${e.badges.length ? `<div class="rd-f">${e.badges.map(x=>x[1]).join(' · ')}</div>` : ''}</div>`; }).join('');
+  const slate = S.games.map(g => { const p = project(g);
+    return `<div class="rd-g"><b>${g.away} @ ${g.home}</b><span class="x">${spreadTxt(g)} · ${g.total ?? '—'}</span>
+      <span class="tl">${g.away}: ${R(p.away.att,0)} att / ${R(p.away.pass_yards,0)} pyd · ${R(p.away.carries,0)} car / ${R(p.away.rush_yards,0)} ryd</span>
+      <span class="tl">${g.home}: ${R(p.home.att,0)} att / ${R(p.home.pass_yards,0)} pyd · ${R(p.home.carries,0)} car / ${R(p.home.rush_yards,0)} ryd</span></div>`; }).join('');
+  return meta + cal + `<div class="rd-h">${res.priced ? res.priced.length : 0} edges</div>` + plays + `<div class="rd-h">Slate</div>` + slate;
+}
+function copyRundown(btn){
+  navigator.clipboard.writeText(rundown()).then(() => { btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = '⧉ Copy', 1500); });
+}
 $('bRun').onclick = () => showModal(`<h2>Rundown — Week ${S.week}</h2>
-  <textarea class="inp" id="rdText" readonly>${rundown()}</textarea>
-  <div style="display:flex;gap:8px;margin-top:10px">
-    <button class="btn on" onclick="navigator.clipboard.writeText(document.getElementById('rdText').value)">⧉ Copy</button>
+  <div class="rd">${rundownHtml()}</div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn on" onclick="copyRundown(this)">⧉ Copy</button>
     <button class="btn" onclick="exportProps()" ${S.props.length?'':'disabled'}>⤓ Props JSON</button>
     <button class="btn" onclick="closeModal()">Close</button></div>`);
 
@@ -2825,6 +3216,14 @@ function saveWorker(){ WORKER = $('wkInp').value.trim(); store.set('nflslate.wor
 $('bGuide').onclick = () => showModal(`<h2>How this works</h2>
   <p>Every claim starts from the market's view of the game, distributes it to players by usage
      share, then compares the result to the posted line as a probability.</p>
+
+  <h4>DraftKings pricing</h4>
+  <p>Every prop is graded at <b>DraftKings' own line and price</b> — the bet you'd actually place. A worse DK price
+     pays less, so it lowers the EV on its own; no extra penalty is needed. When another book beats DK, the row shows it
+     as <code>best -105 FD</code>. When DK's line differs from the other books, you'll see <code>DK line · consensus</code>.
+     Props DK doesn't post are graded at the best price elsewhere and badged <code>not on DK</code>.</p>
+  <p>The <b>fair price</b> is each major book's own no-vig odds at DK's line, then the middle of those —
+     a cleaner read of the market than pairing the best over at one book with the best under at another.</p>
 
   <h4>EV% and probability points</h4>
   <p><b>Probability points</b> is how much more often the model thinks this hits than the devigged
@@ -2886,6 +3285,26 @@ $('bGuide').onclick = () => showModal(`<h2>How this works</h2>
      no games yet this season is treated as returning and uses his ${PRIOR_SEASON} role.</p>
   <p>Players with no ${PRIOR_SEASON} history shrink toward a role prior set by their snap share
      (fitted on ${PRIOR_SEASON}: RB carry share ≈ 0.95 × snap share), not a position average.</p>
+
+  <h4>Cheat sheet (Team Ratings → Matchups)</h4>
+  <p>Any matchup tile with a gap of 5+ gets a <b>Lines to look at</b> dropdown. An offense edge leans OVER, a defense edge
+     leans UNDER: run tiles list the lead back's rush yards; pass tiles the QB's pass yards and the top two receivers' yards
+     and catches. When both offenses (or both defenses) have the edge, the game total is listed too. Each line is tagged with
+     what the <b>model</b> says about that same side at DK: <i>agrees</i> (clears your Min EV), <i>neutral</i>,
+     <i>price too steep</i> (the model is fine, DK's price kills it), or <i>disagrees</i>. The ratings themselves never move a
+     projection — the cheat sheet is a place to start looking, and agreement is the interesting case.</p>
+
+  <h4>Bet maker</h4>
+  <p>Builds a parlay from the board at DK prices. The slider runs from 2 legs of only the strongest, cleanest edges to 15 legs
+     that dip into smaller edges, warning badges and longer prices. Questionable players and flagged markets are never used.
+     Pick kickoff windows to keep a ticket inside one afternoon. One leg per game by default, so the payout is DK's real
+     parlay price; allowing same-game legs makes it an estimate, since DK reprices those.</p>
+  <p>The ticket shows the model's chance of hitting next to the market's. Edges multiply across legs, and so do the
+     model's errors — the long end of the slider is a lottery ticket and will miss almost every time.</p>
+
+  <h4>Weather</h4>
+  <p>The weather line and slate chips shade from blue (wind has no effect) to red (high-wind alert), driven by how much the
+     model trims passing efficiency for wind.</p>
 
   <h4>Game page</h4>
   <p>Tap any game on the Slate tab. The projection table sits on top; weather is one line; matchup
