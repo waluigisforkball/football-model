@@ -1,5 +1,5 @@
 /**
- * NFL Slate — data worker  (v2.5)
+ * NFL Slate — data worker  (v2.6 — props graded at DraftKings, game totals)
  *
  * Bindings required (Cloudflare dashboard → Worker → Settings):
  *   KV namespace : ODDS_CACHE
@@ -521,22 +521,89 @@ function consensus(entries) {
 
   const pts = judge.map(e => e.line).sort((a,b) => a-b);
   const median = pts[Math.floor((pts.length-1)/2)];
+  const at = bestAt(pool, median);
+  const all = [...new Set(pool.map(e => e.line))];
+  return Object.assign(at, {
+    line: median,
+    n_lines: all.length,
+    core_books: core.length,
+    line_spread: all.length > 1 ? +(Math.max.apply(null,all) - Math.min.apply(null,all)).toFixed(1) : 0,
+  });
+}
 
-  // best price on each side AT the chosen line
+/** Best price on each side at one line, across every book that posted it. */
+function bestAt(entries, line) {
   let over = null, under = null, over_book = null, under_book = null, books = 0;
-  for (const e of pool) {
-    if (e.line !== median) continue;
+  for (const e of entries) {
+    if (e.line !== line) continue;
     books++;
     if (e.over  !== null && (over  === null || e.over  > over))  { over  = e.over;  over_book  = e.book; }
     if (e.under !== null && (under === null || e.under > under)) { under = e.under; under_book = e.book; }
   }
-  const all = [...new Set(pool.map(e => e.line))];
+  return { over, under, over_book, under_book, books };
+}
+
+/* DraftKings is the book Mike bets. Every prop is graded at DK's own line and price;
+   the consensus line and the best price anywhere ride along for reference. */
+const HOME_BOOK = 'draftkings';
+
+/** DK's main rung for this prop: two-sided first, then nearest the consensus line,
+    then the most balanced price (alt rungs are lopsided). */
+function homeRung(entries, consLine) {
+  const dk = entries.filter(e => e.book === HOME_BOOK && (e.over !== null || e.under !== null));
+  if (!dk.length) return null;
+  const bal = e => e.over !== null && e.under !== null ? Math.abs(amProb(e.over) - amProb(e.under)) : 1;
+  return dk.sort((a, b) => ((b.over !== null && b.under !== null) - (a.over !== null && a.under !== null))
+    || Math.abs(a.line - consLine) - Math.abs(b.line - consLine) || bal(a) - bal(b))[0];
+}
+
+/** Everything the page needs to grade one prop at DraftKings.
+    fairs: [[line, [fairOver, nBooks]], …] from rungFairs. */
+function dkPricing(entries, fairs) {
+  const c = consensus(entries);
+  if (c.line === undefined || c.line === null) return null;
+  const dk = homeRung(entries, c.line);
+  const line = dk ? dk.line : c.line;
+  const best = dk ? bestAt(entries, line) : c;
+  const f = (fairs.find(x => x[0] === line) || [])[1] || null;
   return {
-    line: median, over, under, over_book, under_book, books,
-    n_lines: all.length,
-    core_books: core.length,
-    line_spread: all.length > 1 ? +(Math.max.apply(null,all) - Math.min.apply(null,all)).toFixed(1) : 0,
+    line,
+    over:  dk ? dk.over  : best.over,  over_book:  dk ? (dk.over  !== null ? HOME_BOOK : null) : best.over_book,
+    under: dk ? dk.under : best.under, under_book: dk ? (dk.under !== null ? HOME_BOOK : null) : best.under_book,
+    on_dk: !!dk,
+    cons_line: c.line,
+    best_over: best.over, best_over_book: best.over_book,
+    best_under: best.under, best_under_book: best.under_book,
+    fair_over: f ? f[0] : null, fair_books: f ? f[1] : 0,
+    books: best.books, n_lines: c.n_lines, line_spread: c.line_spread, core_books: c.core_books,
   };
+}
+
+/** Group a book list's two-way market into rungs: [{line, over, under, book, player}]. */
+function rungsOf(bookmakers, keyOf) {
+  const grouped = new Map();
+  for (const bk of bookmakers || []) {
+    for (const mk of bk.markets || []) {
+      // Key by player AND point. A book can quote several rungs for one player;
+      // collapsing them pairs an Over from one rung with an Under from another.
+      const byRung = new Map();
+      for (const o of mk.outcomes || []) {
+        const nm = keyOf(o, mk);
+        if (!nm || o.point === undefined || o.point === null) continue;
+        const rk = `${nm}|${o.point}`;
+        const g = byRung.get(rk) || { line:o.point, over:null, under:null, book:bk.key, player:nm };
+        if (/over/i.test(o.name))  g.over  = o.price;
+        if (/under/i.test(o.name)) g.under = o.price;
+        byRung.set(rk, g);
+      }
+      for (const g of byRung.values()) {
+        const k = `${g.player}|${mk.key}`;
+        if (!grouped.has(k)) grouped.set(k, []);
+        grouped.get(k).push(g);
+      }
+    }
+  }
+  return grouped;
 }
 
 async function props(url, env) {
@@ -571,46 +638,34 @@ async function props(url, env) {
     const away = TEAM_ABBR[d.away_team] || d.away_team;
     const home = TEAM_ABBR[d.home_team] || d.home_team;
 
-    const grouped = new Map();
-    for (const bk of d.bookmakers || []) {
-      for (const mk of bk.markets || []) {
-        // Key by player AND point. A book can quote several rungs for one player;
-        // collapsing them pairs an Over from one rung with an Under from another.
-        const byRung = new Map();
-        for (const o of mk.outcomes || []) {
-          const nm = o.description || o.name;
-          if (!nm || o.point === undefined || o.point === null) continue;
-          const rk = `${nm}|${o.point}`;
-          const g = byRung.get(rk) || { line:o.point, over:null, under:null, book:bk.key, player:nm };
-          if (/over/i.test(o.name))  g.over  = o.price;
-          if (/under/i.test(o.name)) g.under = o.price;
-          byRung.set(rk, g);
-        }
-        for (const g of byRung.values()) {
-          const k = `${g.player}|${mk.key}`;
-          if (!grouped.has(k)) grouped.set(k, []);
-          grouped.get(k).push(g);
-        }
-      }
-    }
-
+    const grouped = rungsOf(d.bookmakers, o => o.description || o.name);
     for (const [k, entries] of grouped) {
       const bar = k.lastIndexOf('|');
       const player = k.slice(0, bar), market = k.slice(bar+1);
-      for (const [line, f] of rungFairs(entries)) rungs[`${normKey(player)}|${market}|${line}`] = f;
-      const c = consensus(entries);
-      if (c.line === undefined || c.line === null) continue;
-      rows.push({
-        player, market, away, home, game:`${away}@${home}`, commence:e.commence_time,
-        line:c.line, over:c.over, under:c.under,
-        over_book:c.over_book, under_book:c.under_book,
-        books:c.books, n_lines:c.n_lines, line_spread:c.line_spread, core_books:c.core_books,
-      });
+      const fairs = rungFairs(entries);
+      for (const [line, f] of fairs) rungs[`${normKey(player)}|${market}|${line}`] = f;
+      const c = dkPricing(entries, fairs);
+      if (!c) continue;
+      rows.push(Object.assign({ player, market, away, home, game:`${away}@${home}`, commence:e.commence_time }, c));
     }
   }
 
+  /* Game totals for the cheat sheet: ONE bulk request covers every game (1 credit). */
+  const totals = {};
+  try {
+    const t = await oddsFetch(env, '/odds', { regions:'us', markets:'totals', oddsFormat:'american' });
+    if (t.remaining !== null && t.remaining !== undefined) remaining = t.remaining;
+    for (const g of t.data || []) {
+      const away = TEAM_ABBR[g.away_team] || g.away_team, home = TEAM_ABBR[g.home_team] || g.home_team;
+      const entries = rungsOf(g.bookmakers, () => 'game').get('game|totals');
+      if (!entries) continue;
+      const c = dkPricing(entries, rungFairs(entries));
+      if (c) totals[`${away}@${home}`] = Object.assign({ commence:g.commence_time }, c);
+    }
+  } catch (err) { /* totals are a nice-to-have; never fail the pull over them */ }
+
   const payload = {
-    week, cached_at:Date.now(), events:spent, props:rows,
+    week, cached_at:Date.now(), events:spent, props:rows, totals, pricing:HOME_BOOK,
     credits_remaining: remaining ? +remaining : null,
     markets: markets.split(','),
   };
