@@ -436,7 +436,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.25</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.26</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -463,6 +463,7 @@ textarea{color:var(--t)}
   <div class="sl" title="Backup QB effect. 100% = the size measured on 2023-25 backup starts"><label>QB change</label><input type="range" id="qbimp" min="0" max="150" value="100" step="10"><div class="val" id="qbimpV">100%</div></div>
   <div class="sl" title="Injured defensive starters. Off by default: the measured effect is small and noisy. 100% = the fitted size"><label>D injuries</label><input type="range" id="defimp" min="0" max="200" value="0" step="25"><div class="val" id="defimpV">off</div></div>
   <div class="sl"><label>Model trust</label><input type="range" id="trust" min="0" max="100" value="50" step="5"><div class="val" id="trustV">50%</div></div>
+  <label class="tgl" title="Keep plays the model itself flags as shaky (role change, inherited usage, short game, big spread) off the board. They're still logged and tracked on the Record tab."><input type="checkbox" id="skipShaky"><i></i><span>Skip shaky plays</span></label>
   <select id="lastn">
     <option value="3">Last 3</option><option value="5" selected>Last 5</option>
     <option value="8">Last 8</option><option value="99">Season</option>
@@ -590,6 +591,7 @@ const S = { tab:'edges', week:null, weeks:[], games:[], rates:{}, prior:{},
             mr:null, mrErr:null, rkSort:'overall', rkDir:-1, rkView:null };
 
 S.rkView = store.get('nflslate.rkview', 'grid');
+S.skipShaky = store.get('nflslate.skipshaky', true);
 if (!['grid','table','cards','match'].includes(S.rkView)) S.rkView = 'grid';
 S.mrWin = store.get('nflslate.rkwin', 'season');
 if (!['season','3','5'].includes(S.mrWin)) S.mrWin = 'season';
@@ -1215,15 +1217,27 @@ function buildEdges(){
   const suspect = out.filter(e => rawSide(e) > 0.90 || rawSide(e) < 0.10 || Math.abs(e.best.pts) > 20);
   const lowvol = out.filter(e => e.lowVol && suspect.indexOf(e) < 0);
   const clean = out.filter(e => suspect.indexOf(e) < 0 && lowvol.indexOf(e) < 0);
-  const priced = clean.filter(e => e.best.ev >= S.minev).sort((a,b) => b.best.ev - a.best.ev);
+  /* Shaky: projections that rest on usage the model is guessing at (role change, inherited
+     usage, a short game in the window) or a big-spread script adjustment. Through week 13 of
+     2026 these went 119-165 (-55.9u) while unflagged plays went 39-33 (+6.0u), so by default
+     they sit off the board. Still priced, still logged (badge 'off-board') so the Record tab
+     keeps checking whether that holds. */
+  const shaky = S.skipShaky ? clean.filter(isShaky) : [];
+  const board = clean.filter(e => shaky.indexOf(e) < 0);
+  const priced = board.filter(e => e.best.ev >= S.minev).sort((a,b) => b.best.ev - a.best.ev);
+  const shakyPriced = shaky.filter(e => e.best.ev >= S.minev).sort((a,b) => b.best.ev - a.best.ev);
 
   const cal = calibrate(clean, priced);
   if (cal) for (const e of priced) {
     const m = cal.byMarket[e.prop.market];
     if (m && m.bad) e.badges.push(['bad', MKT[e.prop.market].label + ' lean']);
   }
-  return { priced, all:clean, suspect, lowvol, cal };
+  return { priced, all:board, suspect, lowvol, shaky, shakyPriced, cal };
 }
+
+const SHAKY_BADGE = /^(role|short game|script)$|vacated$/;
+const isShakyText = t => SHAKY_BADGE.test(t);
+const isShaky = e => e.badges.some(b => isShakyText(b[1]));
 
 /* Calibration, PER MARKET. Within one market the model should land close to the
    market on average — it isn't systematically wrong in one direction. A mean model
@@ -1651,7 +1665,7 @@ function playOf(e){
   return { player:p.player, pid:pidOf(p.player), market:p.market, dir:b.dir, line:p.line,
     price:b.price, book:b.book || null, game:p.game, game_id:e.game.game_id, commence:p.commence || null,
     p:R(b.p,4), fair:R(b.fair,4), ev:R(b.ev,2), pts:R(b.pts,2), mean:R(e.pj.mean,1), w:R(e.w,3), opp:Math.round(e.opp),
-    badges:e.badges.map(x => x[1]),
+    badges:[...e.badges.map(x => x[1]), ...(e.offBoard ? ['off-board'] : [])],
     settings:{ minev:S.minev, trust:S.trust, anchor:S.anchor, oline:S.olineImp, qb:S.qbImp, def:S.defImp, lastn:S.lastn } };
 }
 /** The board as it stands, across ALL markets (the chip filter is a view, not a verdict). */
@@ -1659,7 +1673,9 @@ function boardEdges(){
   if (!S.props.length || S.dataErr.length) return [];
   if (!Object.keys(S.pPrior.players || {}).length || !Object.keys(S.pRates.players || {}).length) return [];
   const keep = S.mktFilter; S.mktFilter = new Set(Object.keys(MKT));
-  try { return buildEdges().priced || []; } finally { S.mktFilter = keep; }
+  try { const r = buildEdges();
+    return [...(r.priced || []), ...(r.shakyPriced || []).map(e => ({ ...e, offBoard:true }))];
+  } finally { S.mktFilter = keep; }
 }
 async function logBoard(){
   const plays = boardEdges().map(playOf);
@@ -1965,7 +1981,7 @@ function allEdges(){
   const keep = S.mktFilter; S.mktFilter = new Set(Object.keys(MKT));
   let res; try { res = buildEdges(); } finally { S.mktFilter = keep; }
   const byKey = new Map(), tag = (list, t) => { for (const e of list || []) byKey.set(normName(e.prop.player) + '|' + e.prop.market, { e, t }); };
-  tag(res.all, 'ok'); tag(res.lowvol, 'low volume'); tag(res.suspect, 'quarantined');
+  tag(res.all, 'ok'); tag(res.shaky, 'shaky — off the board'); tag(res.lowvol, 'low volume'); tag(res.suspect, 'quarantined');
   return (_allRes = { res, byKey });
 }
 function csPlayers(team, unit){
@@ -2457,7 +2473,7 @@ function render(){
   if (!res.priced.length){
     $('main').innerHTML = calHtml(res.cal) + `<div class="empty"><b>Nothing clears +${S.minev}% EV this week.</b><br><br>
       ${res.all.length} props priced, none with an edge worth taking.<br>
-      ${res.suspect.length?res.suspect.length+' quarantined as implausible. ':''}${res.lowvol.length?res.lowvol.length+' excluded as low volume.':''}<br>
+      ${res.shakyPriced.length?res.shakyPriced.length+' shaky plays kept off the board (see below). ':''}${res.suspect.length?res.suspect.length+' quarantined as implausible. ':''}${res.lowvol.length?res.lowvol.length+' excluded as low volume.':''}<br>
       In September this is the expected answer — two games of data against a sharp market
       shouldn't produce edges.<br>
       Lower the threshold to see what's close, or leave it — a flat week is a real answer.</div>`;
@@ -2466,6 +2482,11 @@ function render(){
   $('main').innerHTML = calHtml(res.cal) + `<div class="sechead">${res.priced.length} edges ≥ +${S.minev}% EV
       <span style="float:right;text-transform:none;letter-spacing:0">of ${res.all.length} priced</span></div>`
     + res.priced.map(edgeRow).join('')
+    + (res.shakyPriced.length ? `<details class="gx" style="margin-top:14px"><summary>${res.shakyPriced.length} shaky — kept off the board
+        <span class="sm">role change, inherited usage, short game or big spread</span><span class="cv">›</span></summary>
+        <div class="gxb"><div class="note" style="margin-bottom:10px">The model's own warning badges. Through week 13 these went 119–165 (−55.9u) while unflagged
+          plays went 39–33 (+6.0u). Still logged, so Record → Is it helping? keeps checking. Turn off <b>Skip shaky plays</b> to put them back.</div>
+          <div style="opacity:.6">${res.shakyPriced.map(e => edgeRow(e, -1)).join('')}</div></div></details>` : '')
     + (res.lowvol.length ? `<div class="sechead">${res.lowvol.length} excluded as low volume
         <span style="float:right;text-transform:none;letter-spacing:0;color:var(--t3)">
         projected below a bettable floor</span></div>
@@ -2481,7 +2502,7 @@ function render(){
   document.querySelectorAll('.erow').forEach(el => el.onclick = ev => {
     const gl = ev.target.closest('.glink');
     if (gl) { ev.stopPropagation(); openGame(gl.dataset.g); return; }
-    openEdge(+el.dataset.e);
+    if (+el.dataset.e >= 0) openEdge(+el.dataset.e);
   });
 }
 
@@ -2531,7 +2552,8 @@ const upColor = v => v === null ? 'var(--t3)' : v > 0 ? 'var(--gr)' : v < 0 ? 'v
 function renderRecord(){
   if (!S.rec) { $('main').innerHTML = '<div class="empty"><span class="spin"></span> loading record…</div>'; loadRecord(); return; }
   const f = S.recFilter;
-  const list = S.rec.filter(p => f === 'bets' ? p.bet : p.source !== 'manual');
+  const offBoard = p => (p.badges || []).includes('off-board');
+  const list = S.rec.filter(p => f === 'bets' ? p.bet : p.source !== 'manual' && !offBoard(p));
   const sm = recSummary(list);
   const chips = `<div class="fchips" style="margin-bottom:12px">
       <span class="fchip ${f==='all'?'on':''}" data-rf="all">Model — every board play</span>
@@ -2556,7 +2578,7 @@ function renderRecord(){
     is the faster signal: consistently beating the close says the edges are real even through a losing week.
     The close is only as fresh as your last pull.</div>`;
 
-  const helping = helpingHtml(list);
+  const helping = helpingHtml(list, S.rec.filter(p => f === 'bets' ? p.bet : p.source !== 'manual'));
   const mk = {};
   for (const p of list) (mk[p.market] = mk[p.market] || []).push(p);
   const mrows = Object.keys(MKT).filter(k => mk[k]).map(k => { const m = recSummary(mk[k]);
@@ -2594,7 +2616,7 @@ function renderRecord(){
    as the bet by 5+ points, disagree = the other way, neutral = under 5. The game-level file
    grades tile leans against nflverse's closing spread and total. Display only. */
 const tierOf = n => n < 30 ? ['bad','too few to judge'] : n < 100 ? ['warn','early read'] : ['info','solid sample'];
-function helpingHtml(list){
+function helpingHtml(list, withOff){
   const settled = list.filter(p => ['win','loss','push'].includes(p.result));
   const tagged = settled.filter(p => p.rt);
   const box = (title, tierN, body, note) => { const [tc, tt] = tierOf(tierN);
@@ -2628,8 +2650,14 @@ function helpingHtml(list){
       `Every finished game from week 2, ${gc.games.length} so far. You need <b>52.4%</b> to break even at -110 — green clears it.
        Sides: the team whose offense tiles net ahead by ${gc.lean}+. Totals: the cheat-sheet rule.`);
   }
-  return `<div class="sechead">Is it helping? <span style="float:right;text-transform:none;letter-spacing:0">do the Team Ratings add anything the model doesn't?</span></div>
-    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${plays}${games}</div>`;
+  const all = (withOff || list).filter(p => ['win','loss','push'].includes(p.result));
+  const shk = all.filter(p => (p.badges || []).some(isShakyText)), cln = all.filter(p => !(p.badges || []).some(isShakyText));
+  const shaky = box("The model's own warning flags", Math.min(shk.length, cln.length),
+    row('No warning flags', cln, 'var(--gr)') + row('Shaky (role / vacated / short game / script)', shk, 'var(--r)'),
+    `Shaky plays sit off the board by default (Edges → Skip shaky plays) but are still logged. This split is what led to that rule,
+     so the plays from here on are the real test: if <b>no flags</b> keeps beating <b>shaky</b>, the rule is earning its place.`);
+  return `<div class="sechead">Is it helping? <span style="float:right;text-transform:none;letter-spacing:0">do the Team Ratings and warning flags add anything?</span></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${shaky}${plays}${games}</div>`;
 }
 
 function wireRecord(){
@@ -2963,7 +2991,8 @@ function propsBody(g){
   for (const e of res.priced) tag.set(e, 'edge');
   for (const e of res.suspect || []) tag.set(e, 'quarantined');
   for (const e of res.lowvol || []) tag.set(e, 'low volume');
-  _gameRows = [...(res.all || []), ...(res.suspect || []), ...(res.lowvol || [])]
+  for (const e of res.shaky || []) tag.set(e, 'shaky');
+  _gameRows = [...(res.all || []), ...(res.shaky || []), ...(res.suspect || []), ...(res.lowvol || [])]
     .filter(e => e.game.game_id === g.game_id)
     .sort((a,b) => (tag.get(a)==='edge'?0:1) - (tag.get(b)==='edge'?0:1) || b.best.ev - a.best.ev);
   _gameEdges = _gameRows.filter(e => tag.get(e) === 'edge').length;
@@ -3210,6 +3239,8 @@ $('oline').oninput = e => { S.olineImp = +e.target.value; render(); };
 $('qbimp').oninput = e => { S.qbImp = +e.target.value; render(); };
 $('defimp').oninput = e => { S.defImp = +e.target.value; render(); };
 $('trust').oninput = e => { S.trust = +e.target.value; render(); };
+$('skipShaky').checked = S.skipShaky;
+$('skipShaky').onchange = e => { S.skipShaky = e.target.checked; store.set('nflslate.skipshaky', S.skipShaky); render(); };
 $('lastn').onchange = e => { S.lastn = +e.target.value; load(); };
 $('sort').onchange = e => { S.sort = e.target.value; render(); };
 $('detail').onclick = e => { if (e.target.id === 'detail') closeDetail(); };
@@ -3365,6 +3396,12 @@ $('bGuide').onclick = () => showModal(`<h2>How this works</h2>
      <b>other</b> side enough to bet, the row says so: <code>model prefers UNDER · +3.1% EV</code>. The dropdown header counts
      how many lines the model backs, so you know before opening it. The ratings themselves never move a
      projection — the cheat sheet is a place to start looking, and agreement is the interesting case.</p>
+
+  <h4>Shaky plays</h4>
+  <p>Plays carrying the model's own warning badges — <code>role</code>, <code>+N% vacated</code>, <code>short game</code> or <code>script</code> — rest on usage
+     or game-script guesses. Through week 13 of 2026 they went 119–165 (−55.9u) while plays with none of those flags went 39–33 (+6.0u),
+     so <b>Skip shaky plays</b> (on by default) keeps them off the board and out of the bet maker. They're still priced, shown in a
+     collapsed section on the Edges tab, and logged with an <code>off-board</code> tag so the Record tab can keep checking the rule.</p>
 
   <h4>Is it helping? (Record tab)</h4>
   <p>Checks whether the Team Ratings add anything the model doesn't. Every graded play is tagged with what the matching matchup tile
