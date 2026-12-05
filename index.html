@@ -436,7 +436,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.24</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.25</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -2500,8 +2500,10 @@ async function loadRecord(){
   for (const p of graded.plays || []) all.set(p.week + '|' + p.id, p);
   for (const p of live.plays || []) {
     const k = p.week + '|' + p.id, gp = g.get(k);
-    all.set(k, gp ? Object.assign({}, p, { result:gp.result, stat:gp.stat, units:gp.units }) : p);
+    all.set(k, gp ? Object.assign({}, p, { result:gp.result, stat:gp.stat, units:gp.units, rt:gp.rt }) : p);
   }
+  // "Is it helping?" game-level file (nightly). Optional: the panel says so if it's missing.
+  S.rcheck = await dataFile(`ratings-check-${SEASON}.json`).catch(() => null);
   S.rec = [...all.values()].map(p => {
     const c = p.close || {};
     const clv = (c.line === p.line && c.fair !== null && c.fair !== undefined && p.fair !== null && p.fair !== undefined)
@@ -2554,6 +2556,7 @@ function renderRecord(){
     is the faster signal: consistently beating the close says the edges are real even through a losing week.
     The close is only as fresh as your last pull.</div>`;
 
+  const helping = helpingHtml(list);
   const mk = {};
   for (const p of list) (mk[p.market] = mk[p.market] || []).push(p);
   const mrows = Object.keys(MKT).filter(k => mk[k]).map(k => { const m = recSummary(mk[k]);
@@ -2576,7 +2579,7 @@ function renderRecord(){
       <td><span class="res ${p.result}">${p.result}</span></td>
       <td style="color:${upColor(p.units===null||p.units===undefined?null:p.units)}">${p.units!==null&&p.units!==undefined?sgn(p.units):''}</td></tr>`).join('');
 
-  $('main').innerHTML = chips + err + tiles
+  $('main').innerHTML = chips + err + tiles + helping
     + `<div class="sechead">By market</div><div class="rwrap"><table class="rtbl">
         <tr><th>Market</th><th>Plays</th><th>W–L</th><th>Units</th><th>ROI</th><th>CLV</th><th>Beat</th></tr>${mrows}</table></div>`
     + `<div class="sechead">Every play <span style="float:right;text-transform:none;letter-spacing:0">model % / fair % when logged</span></div>
@@ -2585,6 +2588,50 @@ function renderRecord(){
         ${prows}</table></div>`;
   wireRecord();
 }
+/* ---------- "Is it helping?" — do the Team Ratings add anything the model doesn't? ----------
+   Each graded play carries rt: what the matching matchup tile said THAT week (ratings built
+   only from earlier weeks — scripts/ratings-check.mjs). agree = the tile pointed the same way
+   as the bet by 5+ points, disagree = the other way, neutral = under 5. The game-level file
+   grades tile leans against nflverse's closing spread and total. Display only. */
+const tierOf = n => n < 30 ? ['bad','too few to judge'] : n < 100 ? ['warn','early read'] : ['info','solid sample'];
+function helpingHtml(list){
+  const settled = list.filter(p => ['win','loss','push'].includes(p.result));
+  const tagged = settled.filter(p => p.rt);
+  const box = (title, tierN, body, note) => { const [tc, tt] = tierOf(tierN);
+    return `<div class="tile" style="padding:14px 16px"><div class="tl">${title} <span class="bdg ${tc}" style="margin-left:4px">${tt}</span></div>
+      <div style="margin-top:8px">${body}</div><div class="ts" style="margin-top:8px;line-height:1.45">${note}</div></div>`; };
+  const row = (label, xs, hi) => { const m = recSummary(xs);
+    const hit = m.W + m.L ? m.W/(m.W+m.L)*100 : null, exp = xs.length ? xs.reduce((s,p) => s + (p.p || 0), 0)/xs.length*100 : null;
+    return `<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-bottom:1px solid var(--bg3)">
+      <span style="font-weight:600;${hi ? 'color:'+hi : ''}">${label} <span style="color:var(--t3);font-weight:400;font-size:13px">${xs.length} plays</span></span>
+      <span style="font-family:var(--fc);font-size:20px;font-weight:700;color:${upColor(m.risked ? m.units : null)}">${m.risked ? sgn(m.units)+'u' : '—'}</span>
+      <span style="grid-column:1/-1;font-size:13px;color:var(--t2)">${m.W}–${m.L}${m.P?'–'+m.P:''}${hit !== null ? ` · hit ${R(hit,1)}% vs model's ${R(exp,1)}%` : ''}${m.clv !== null ? ` · CLV ${sgn(m.clv,1)}` : ''}</span></div>`; };
+  const by = t => tagged.filter(p => p.rt.tag === t);
+  const plays = tagged.length ? box('Model plays, split by the ratings', Math.min(by('agree').length, by('disagree').length),
+      row('Ratings agreed', by('agree'), 'var(--gr)') + row('Ratings disagreed', by('disagree'), 'var(--r)') + row('Neutral (gap under 5)', by('neutral'))
+      + row('All tagged plays', tagged),
+      `If <b>agreed</b> keeps beating <b>disagreed</b> as the sample grows, the ratings are adding something the model misses — and agreed is the "what if the board only took those" record.
+       Tags use only what the ratings knew that week.${settled.length - tagged.length ? ` ${settled.length - tagged.length} plays couldn't be tagged (team not found).` : ''}`)
+    : box('Model plays, split by the ratings', 0, '<div class="ts">No tagged plays yet — the next nightly build adds the tags.</div>', '');
+  const gc = S.rcheck;
+  let games;
+  if (!gc || !gc.games) games = box('Tile leans vs the closing line', 0, '<div class="ts">Built by the nightly workflow — run it from the Actions tab if this is new.</div>', '');
+  else {
+    const rec = (xs, k) => { const w = xs.filter(g => g[k] === 'win').length, l = xs.filter(g => g[k] === 'loss').length, pu = xs.filter(g => g[k] === 'push').length;
+      return { w, l, pu, hit: w + l ? w/(w+l)*100 : null }; };
+    const ats = gc.games.filter(g => g.ats), ou = gc.games.filter(g => g.ou), a = rec(ats, 'ats'), o = rec(ou, 'ou');
+    const line = (label, r) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--bg3)">
+      <span style="font-weight:600">${label} <span style="color:var(--t3);font-weight:400;font-size:13px">${r.w + r.l + r.pu} games</span></span>
+      <span style="font-family:var(--fc);font-size:20px;font-weight:700;color:${r.hit === null ? 'var(--t3)' : r.hit >= 52.4 ? 'var(--gr)' : 'var(--r)'}">${r.w}–${r.l}${r.pu ? '–'+r.pu : ''}${r.hit !== null ? ` · ${R(r.hit,1)}%` : ''}</span></div>`;
+    games = box('Tile leans vs the closing line', Math.min(ats.length, ou.length),
+      line('Side the tiles favored (spread)', a) + line('Total the tiles leaned', o),
+      `Every finished game from week 2, ${gc.games.length} so far. You need <b>52.4%</b> to break even at -110 — green clears it.
+       Sides: the team whose offense tiles net ahead by ${gc.lean}+. Totals: the cheat-sheet rule.`);
+  }
+  return `<div class="sechead">Is it helping? <span style="float:right;text-transform:none;letter-spacing:0">do the Team Ratings add anything the model doesn't?</span></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">${plays}${games}</div>`;
+}
+
 function wireRecord(){
   document.querySelectorAll('[data-rf]').forEach(el => el.onclick = () => { S.recFilter = el.dataset.rf; render(); });
 }
@@ -3318,6 +3365,12 @@ $('bGuide').onclick = () => showModal(`<h2>How this works</h2>
      <b>other</b> side enough to bet, the row says so: <code>model prefers UNDER · +3.1% EV</code>. The dropdown header counts
      how many lines the model backs, so you know before opening it. The ratings themselves never move a
      projection — the cheat sheet is a place to start looking, and agreement is the interesting case.</p>
+
+  <h4>Is it helping? (Record tab)</h4>
+  <p>Checks whether the Team Ratings add anything the model doesn't. Every graded play is tagged with what the matching matchup tile
+     said <b>that week</b> (ratings built only from earlier weeks): <i>agreed</i>, <i>disagreed</i> or <i>neutral</i>. If agreed keeps beating
+     disagreed as the sample grows, the ratings are catching something. A second box grades the tiles' side and total leans on every game
+     against the closing spread and total — 52.4% breaks even at -110. Under 30 plays is too few to judge.</p>
 
   <h4>Bet maker</h4>
   <p>Builds a parlay from the board at DK prices. The slider runs from 2 legs of only the strongest, cleanest edges to 15 legs
