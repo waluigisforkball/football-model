@@ -276,3 +276,21 @@ export function teamInfo(rows, abbrs) {
   }
   return Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]]));
 }
+
+/** Ratings as they stood going into each week, for the "Is it helping?" check.
+    weeks[w] is built from weeks 1..w-1 only, so a week-w play is judged with what the
+    Team Ratings tab actually showed that week — no peeking at later games.
+    Compact: team -> [rush_off, rush_def, pass_off, pass_def] edges (raw direction,
+    + = produces/allows more than average), the same numbers the matchup tiles add. */
+export const HIST_KEYS = ['rush_off', 'rush_def', 'pass_off', 'pass_def'];
+export function ratingsHistory(rows, season) {
+  const maxW = rows.reduce((m, r) => (!r.season_type || r.season_type === 'REG') ? Math.max(m, +r.week || 0) : m, 0);
+  const weeks = {};
+  for (let w = 2; w <= maxW + 1; w++) {
+    let m;
+    try { m = matchupRatings(rows.filter(r => (+r.week || 0) < w), season); } catch (e) { continue; }
+    weeks[w] = Object.fromEntries(Object.keys(m.teams).sort().map(t =>
+      [t, HIST_KEYS.map(k => m.teams[t][k] ? m.teams[t][k].edge : 0)]));
+  }
+  return { season, keys: HIST_KEYS, weeks };
+}

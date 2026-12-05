@@ -23,7 +23,8 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
-import { parsePbp, matchupRatings, teamInfo } from './matchup-ratings.mjs';
+import { parsePbp, matchupRatings, teamInfo, ratingsHistory } from './matchup-ratings.mjs';
+import { tagPlays, gameCheck } from './ratings-check.mjs';
 
 const ROOT    = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT     = path.join(ROOT, 'data');
@@ -198,8 +199,10 @@ async function resultsFile(season) {
   try { snaps = W.parseCSV(await text(`snap_counts/snap_counts_${season}.csv`)); }
   catch (e) { if (!/404/.test(e.message)) throw e; }
   const games = W.parseCSV(await text('schedules/games.csv')).filter(g => g.season === String(season));
-  const graded = gradePlays(plays, stats, snaps, games)
-    .sort((a, b) => (a.week - b.week) || String(a.commence).localeCompare(String(b.commence)) || a.player.localeCompare(b.player));
+  let graded = gradePlays(plays, stats, snaps, games);
+  // "Is it helping?": tag each play with what the Team Ratings said that week.
+  if (_hist) graded = tagPlays(graded, _hist, stats);
+  graded = graded.sort((a, b) => (a.week - b.week) || String(a.commence).localeCompare(String(b.commence)) || a.player.localeCompare(b.player));
   return { season, plays: graded };
 }
 
@@ -214,12 +217,26 @@ async function matchupFile(season) {
     if (!r.ok) throw new Error(`upstream ${r.status} for play_by_play_${season}.csv.gz`);
     buf = Buffer.from(await r.arrayBuffer());
   }
-  const out = matchupRatings(parsePbp(zlib.gunzipSync(buf).toString('utf8')), season);
+  const rows = parsePbp(zlib.gunzipSync(buf).toString('utf8'));
+  _pbp = rows;                                    // reused by the ratings history below
+  const out = matchupRatings(rows, season);
   // Names, colours and logo links for the Team Ratings tab. Cosmetic: a failure here
   // never costs the ratings themselves — the page falls back to plain abbreviations.
   try { out.team_info = teamInfo(W.parseCSV(await text('teams/teams_colors_logos.csv')), new Set(Object.keys(out.teams))); }
   catch (e) { console.log('  (team colours/logos skipped: ' + e.message + ')'); }
   return out;
+}
+
+let _pbp = null, _hist = null;
+/** Ratings as they stood going into each week (see ratingsHistory). Feeds the play tags and game check. */
+async function historyFile(season) {
+  if (!_pbp) throw new Error('play-by-play not loaded (matchup ratings failed)');
+  return (_hist = ratingsHistory(_pbp, season));
+}
+/** Game-level test: tile leans vs nflverse's closing spread and total. */
+async function checkFile(season) {
+  if (!_hist) throw new Error('ratings history not built');
+  return gameCheck(W.parseCSV(await text('schedules/games.csv')), _hist, season);
 }
 
 async function statsThroughWeek(season) {
@@ -264,6 +281,8 @@ await job(`team-weeks-${PRIOR}.json`,  () => teamWeeksFile(PRIOR));
 await job(`team-weeks-${SEASON}.json`, () => teamWeeksFile(SEASON));
 await job(`snaps-${SEASON}.json`,      () => snapsFile(SEASON, PRIOR));
 await job(`matchup-ratings-${SEASON}.json`, () => matchupFile(SEASON));
+await job(`ratings-history-${SEASON}.json`, () => historyFile(SEASON));
+await job(`ratings-check-${SEASON}.json`, () => checkFile(SEASON));
 // Grading depends on the worker being up. A worker hiccup must never block the
 // rate tables from committing, so its failure is logged, not fatal.
 { const n = errors.length;
