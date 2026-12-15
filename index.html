@@ -430,13 +430,78 @@ textarea{color:var(--t)}
 .bmleg .s{grid-column:1/-1;font-size:13px;color:var(--t2)}
 .bmwarn{font-size:14px;line-height:1.5;padding:10px 12px;border-radius:var(--r1);background:var(--yd);color:var(--t);margin-bottom:12px}
 .bmwarn.hot{background:var(--rd)}
+/* ---------- dashboard (v2.27) ---------- */
+.dfilt{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.dfilt .row{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.dfilt .wl{font-size:12.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.6px;min-width:58px}
+.dfilt .games{display:flex;gap:5px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:none}
+.dfilt .games::-webkit-scrollbar{display:none}
+.fchip .n{font-weight:500;opacity:.75;margin-left:4px}
+.fchip.dim{opacity:.4}
+.dsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:10px;margin-bottom:14px}
+.dsum .t{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r1);padding:12px 14px}
+.dsum .v{font-family:var(--fc);font-size:30px;font-weight:700;line-height:1.05}
+.dsum .l{font-size:13px;color:var(--t3);margin-top:2px}
+.dgrid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.dgrid{grid-template-columns:1fr 1fr}.dgrid .full{grid-column:1/-1}}
+.dcard{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:16px;min-width:0}
+.dcard h3{margin:0;font-size:17px;font-weight:700}
+.dcard .sub{font-size:14px;color:var(--t3);margin:3px 0 12px;line-height:1.45}
+.dcard .foot{font-size:13px;color:var(--t3);margin-top:10px;line-height:1.5}
+.dcard svg{display:block;overflow:visible}
+.dcard svg .hit{cursor:pointer}
+.dcard svg text{font-family:var(--fb)}
+.dleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--t2);margin-top:8px}
+.dleg i{font-style:normal;margin-right:4px}
+.dtip{min-height:22px;font-size:14px;color:var(--t2);margin-top:6px}
+.dtip b{color:var(--t)}
+/* EV ladder */
+.lad{display:flex;flex-direction:column;gap:7px}
+.lad-r{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:3px 10px;cursor:pointer;padding:3px 0}
+.lad-r .who{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lad-r .who b{font-weight:650}
+.lad-r .who .m{color:var(--t3)}
+.lad-r .ev{grid-row:1/3;grid-column:2;text-align:right;font-family:var(--fc);font-size:21px;font-weight:700;align-self:center}
+.lad-r .trk{position:relative;height:12px;background:var(--bg3);border-radius:4px}
+.lad-r .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.lad-r .mev{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--t2)}
+.lad-r.off{opacity:.45}
+.lad-r .bdgs{grid-column:1/-1;margin-top:1px}
+/* heat grid */
+.hg{display:grid;gap:3px;font-size:14px}
+.hg .hh{font-size:12.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;text-align:center;padding:2px 0 4px}
+.hg .gl{display:flex;flex-direction:column;justify-content:center;padding:4px 6px 4px 0;cursor:pointer;min-width:0}
+.hg .gl b{font-family:var(--fc);font-size:18px;font-weight:700;letter-spacing:.2px}
+.hg .gl span{font-size:12.5px;color:var(--t3)}
+.hg .gl.on b{color:var(--g)}
+.hg .c{border-radius:6px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;
+       border:2px solid transparent;line-height:1.15}
+.hg .c .v{font-weight:700;font-size:15px}
+.hg .c .k{font-size:12px;opacity:.8}
+.hg .c.on{border-color:var(--t)}
+.hg .c.na{cursor:default;color:var(--t3)}
+/* record check */
+.rcb{display:flex;flex-direction:column;gap:6px}
+.rcb-r{display:grid;grid-template-columns:120px 1fr 150px;align-items:center;gap:10px;font-size:14px}
+.rcb-r .lb{color:var(--t2);text-align:right}
+.rcb-r .trk{position:relative;height:16px;background:var(--bg3);border-radius:4px}
+.rcb-r .mid{position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--t3)}
+.rcb-r .bar{position:absolute;top:0;bottom:0}
+.rcb-r .nm{color:var(--t3);font-size:13px;white-space:nowrap}
+.rcb-r .nm b{font-weight:650}
+.rcb-r.thin{opacity:.45}
+.rcb h4{margin:10px 0 2px;font-size:13px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.6px}
+@media(max-width:600px){.rcb-r{grid-template-columns:96px 1fr 118px;gap:8px}.rcb-r .lb{font-size:13px}
+  .hg{--hgl:72px}.hg .gl b{font-size:15px;letter-spacing:0}.hg .c .v{font-size:13.5px}.hg .c{min-height:44px}}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap}
+@media(max-width:600px){.tab{padding:10px 8px;font-size:15.5px}.tab .tl{display:none}}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.26</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.27</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -450,8 +515,9 @@ textarea{color:var(--t)}
   </div>
   <div class="tabs">
     <button class="tab on" data-tab="edges">Edges</button>
+    <button class="tab" data-tab="dash">Dashboard</button>
     <button class="tab" data-tab="slate">Slate</button>
-    <button class="tab" data-tab="ratings">Team Ratings</button>
+    <button class="tab" data-tab="ratings"><span class="tl">Team </span>Ratings</button>
     <button class="tab" data-tab="record">Record</button>
   </div>
 </div>
@@ -2384,7 +2450,7 @@ function render(){
   $('defimpV').textContent = S.defImp ? S.defImp+'%' : 'off';
   $('trustV').textContent = S.trust+'%';
   $('anchor').value = S.anchor; $('anchor2').value = S.anchor;
-  $('ctrlEdges').style.display = S.tab === 'edges' && !S.game ? '' : 'none';
+  $('ctrlEdges').style.display = (S.tab === 'edges' || S.tab === 'dash') && !S.game ? '' : 'none';
   $('ctrlSlate').style.display = S.tab === 'slate' && !S.game ? '' : 'none';
   $('bPull').disabled = S.pulling || S.loading;
   $('bPull').textContent = S.pulling ? '↓ pulling…' : '↓ Pull odds';
@@ -2436,6 +2502,7 @@ function render(){
 
   if (S.tab === 'record'){ renderRecord(); return; }
   if (S.tab === 'ratings'){ renderRatings(); return; }
+  if (S.tab === 'dash'){ renderDash(); return; }
 
   if (S.tab === 'slate'){
     loadGameData();                                    // snap shares decide which injuries are notable
@@ -3026,7 +3093,7 @@ function renderGame(){
   const nEdge = _gameEdges;
 
   $('main').innerHTML = `<div class="gpage">
-    <button class="gback" onclick="leaveGame()">‹ ${S.tab === 'slate' ? 'Slate' : 'Edges'}</button>
+    <button class="gback" onclick="leaveGame()">‹ ${({ slate:'Slate', dash:'Dashboard', ratings:'Team Ratings', record:'Record' })[S.tab] || 'Edges'}</button>
     <div class="ghead">
       <div style="flex:1;min-width:220px">
         <h1>${g.away}<span class="at">@</span>${g.home}</h1>
@@ -3223,6 +3290,289 @@ function openBetMaker(){
 /* ===================================================================== */
 $('wPrev').onclick = () => { if (S.week>1){ S.week--; S.props=[]; S.propsMeta=null; if (S.game) history.replaceState(null,'',location.pathname); S.game=null; load(); } };
 $('wNext').onclick = () => { if (S.week<18){ S.week++; S.props=[]; S.propsMeta=null; if (S.game) history.replaceState(null,'',location.pathname); S.game=null; load(); } };
+/* ===================================================================== */
+/* DASHBOARD (v2.27) — the board drawn as charts. Same numbers as the     */
+/* Edges tab (buildEdges + the sliders), narrowed by kickoff window and   */
+/* game. Display only: nothing here moves a projection or a pick.         */
+/* ===================================================================== */
+S.dash = Object.assign({ win:'all', game:null, scm:'player_reception_yds' }, store.get('nflslate.dash', {}));
+const saveDash = () => store.set('nflslate.dash', { win:S.dash.win, game:S.dash.game, scm:S.dash.scm });
+let _dashPts = [];
+const OVER_C = '#30d158', UNDER_C = '#ff453a', DIM_C = '#8e8e93';
+const dirC = d => d === 'over' ? OVER_C : UNDER_C;
+const evTxt = v => (v > 0 ? '+' : '') + R(v, 1) + '%';
+const hasWarn = e => e.badges.some(b => b[0] === 'bad' || b[0] === 'warn');
+const lastName = n => n.replace(/\s+(jr\.?|sr\.?|ii|iii|iv|v)$/i, '').split(' ').slice(-1)[0];
+const kickShort = g => fmtKick(g).replace(/ ET$/, '').replace(':00', '').replace(/ ([AP])M$/, (m, x) => x.toLowerCase());
+
+/** Inner width of one chart card, so SVG text draws at real pixel size on any screen. */
+function dashWidth(full){
+  const m = $('main'), cs = getComputedStyle(m);
+  const w = m.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const col = (!full && window.innerWidth >= 900) ? (w - 14) / 2 : w;
+  return Math.max(280, Math.floor(col - 34));
+}
+function nTicks(lo, hi, n){
+  const s0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(s0)), f = s0 / mag;
+  const st = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6));
+  return out;
+}
+/** ▲ over / ▼ under: shape carries the side, so it never rests on red vs green alone. */
+function tri(x, y, dir, s, fill, extra){
+  const d = dir === 'over' ? `M${x},${y-s}L${x+s*.95},${y+s*.75}L${x-s*.95},${y+s*.75}Z`
+                           : `M${x},${y+s}L${x+s*.95},${y-s*.75}L${x-s*.95},${y-s*.75}Z`;
+  return `<path d="${d}" fill="${fill}" stroke="#1c1c1e" stroke-width="2" ${extra||''}/>`;
+}
+/** One plotted prop: near misses grey, shaky plays hollow, board edges ▲/▼ in their side's colour. */
+function dashMark(e, x, y){
+  const i = _dashPts.indexOf(e), b = e.best;
+  const tip = `${e.prop.player} · ${MKT[e.prop.market].label} ${b.dir} ${e.prop.line} · proj ${R(e.pj.mean,1)} · ${am(b.price)} · ${evTxt(b.ev)} EV`;
+  let mark;
+  if (e.dtag === 'edge') mark = (hasWarn(e) ? `<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#ffd60a" stroke-width="1.5"/>` : '')
+                              + tri(x, y, b.dir, 7, dirC(b.dir));
+  else if (e.dtag === 'shaky') mark = `<circle cx="${x}" cy="${y}" r="4.5" fill="none" stroke="${DIM_C}" stroke-width="1.5"/>`;
+  else mark = `<circle cx="${x}" cy="${y}" r="4" fill="${DIM_C}" fill-opacity=".45"/>`;
+  return `${mark}<circle class="hit" cx="${x}" cy="${y}" r="13" fill="transparent" data-dp="${i}" data-tip="${tip.replace(/"/g,'&quot;')}"><title>${tip}</title></circle>`;
+}
+const dashLegend = (extra) => `<div class="dleg">
+  <span><i style="color:${OVER_C}">▲</i>Over edge</span><span><i style="color:${UNDER_C}">▼</i>Under edge</span>
+  <span><i style="color:${DIM_C}">●</i>under your Min EV</span><span><i style="color:${DIM_C}">○</i>shaky — off the board</span>
+  ${extra || ''}</div>`;
+
+function dashData(){
+  const res = buildEdges();
+  const edgeSet = new Set(res.priced), shakySet = new Set(res.shaky);
+  const pool = [...res.all, ...res.shaky];
+  for (const e of pool) e.dtag = edgeSet.has(e) ? 'edge' : shakySet.has(e) ? 'shaky' : 'near';
+  const games = [...S.games].sort((a,b) => (a.gameday + (a.gametime||'')).localeCompare(b.gameday + (b.gametime||'')));
+  const wins = []; for (const g of games) { const s = slotOf(g); if (!wins.some(w => w[0] === s[0])) wins.push(s); }
+  if (S.dash.win !== 'all' && !wins.some(w => w[0] === S.dash.win)) S.dash.win = 'all';
+  const inWin = g => S.dash.win === 'all' || slotOf(g)[0] === S.dash.win;
+  const winGames = games.filter(inWin);
+  if (S.dash.game && !winGames.some(g => g.game_id === S.dash.game)) S.dash.game = null;
+  const inF = e => inWin(e.game) && (!S.dash.game || e.game.game_id === S.dash.game);
+  return { res, pool, games, wins, winGames, inWin, inF, pts:pool.filter(inF),
+           hidden:[...res.suspect, ...res.lowvol].filter(inF).length };
+}
+
+function dashFilters(d){
+  const nEdge = f => d.pool.filter(e => e.dtag === 'edge' && f(e)).length;
+  const wChip = (k, l, n) => `<span class="fchip ${S.dash.win === k ? 'on' : ''}" data-dw="${k}">${l}<span class="n">${n}</span></span>`;
+  const gChip = g => { const n = nEdge(e => e.game.game_id === g.game_id);
+    return `<span class="fchip ${S.dash.game === g.game_id ? 'on' : ''} ${n ? '' : 'dim'}" data-dg="${g.game_id}">${g.away}@${g.home}<span class="n">${n}</span></span>`; };
+  return `<div class="dfilt">
+    <div class="row"><span class="wl">Slate</span><div class="fchips">${wChip('all', 'All', nEdge(() => true))}
+      ${d.wins.map(w => wChip(w[0], w[1], nEdge(e => slotOf(e.game)[0] === w[0]))).join('')}</div></div>
+    <div class="row"><span class="wl">Game</span><div class="games">${d.winGames.map(gChip).join('')}</div></div>
+  </div>`;
+}
+
+function dashSummary(d){
+  const edges = d.pts.filter(e => e.dtag === 'edge');
+  const best = edges.length ? edges.reduce((a, e) => e.best.ev > a.best.ev ? e : a) : null;
+  const t = (v, l, c) => `<div class="t"><div class="v" style="color:${c||'var(--t)'}">${v}</div><div class="l">${l}</div></div>`;
+  return `<div class="dsum">
+    ${t(d.pts.length, 'props priced')}
+    ${t(edges.length, `clear +${S.minev}% EV`, edges.length ? 'var(--g)' : 'var(--t3)')}
+    ${t(best ? evTxt(best.best.ev) : '—', best ? `best · ${best.prop.player}` : 'best EV', best ? evColor(best.best.ev) : 'var(--t3)')}
+    ${t(d.pts.filter(e => e.dtag === 'shaky').length + d.hidden, 'off the board (shaky, quarantined, low volume)', 'var(--t3)')}
+  </div>`;
+}
+
+function ladderCard(pts){
+  const nShaky = pts.filter(e => e.dtag === 'shaky').length;
+  const rows = pts.filter(e => e.dtag !== 'shaky').sort((a,b) => b.best.ev - a.best.ev).slice(0, 10);
+  const head = `<h3>EV ladder</h3><div class="sub">The top ${rows.length || ''} board props in this slate. The dashed line is your Min EV (+${S.minev}%). Tap one for the why panel.</div>`;
+  if (!rows.length) return `<div class="dcard">${head}<div class="note">No props priced in this slate.</div></div>`;
+  const max = Math.max(S.minev * 1.5, ...rows.map(e => e.best.ev), 1);
+  const sc = v => Math.max(0, Math.min(100, v / max * 100));
+  return `<div class="dcard">${head}<div class="lad">${rows.map(e => {
+    const p = e.prop, b = e.best, on = e.dtag === 'edge';
+    const bd = e.badges.slice(0, 3);
+    return `<div class="lad-r ${on ? '' : 'off'}" data-dp="${_dashPts.indexOf(e)}">
+      <div class="who"><b>${p.player}</b> <span class="m">${MKT[p.market].label}</span>
+        <span class="e-dir ${b.dir}">${b.dir === 'over' ? '▲' : '▼'} ${p.line}</span> <span class="m">${am(b.price)} ${bookShort(b.book)}</span></div>
+      <div class="trk"><div class="fill" style="width:${sc(b.ev)}%;background:${on ? dirC(b.dir) : DIM_C}"></div>
+        <div class="mev" style="left:${sc(S.minev)}%"></div></div>
+      <div class="ev" style="color:${evColor(b.ev)}">${evTxt(b.ev)}</div>
+      ${bd.length ? `<div class="bdgs">${bd.map(x => `<span class="bdg ${x[0]}">${x[1]}</span>`).join('')}</div>` : ''}
+    </div>`; }).join('')}</div>${nShaky ? `<div class="foot">${nShaky} shaky play${nShaky === 1 ? '' : 's'} left out (role change, inherited usage, short game or big spread). They're the hollow circles on the charts.</div>` : ''}</div>`;
+}
+
+function scatterCard(pts){
+  const present = Object.keys(MKT).filter(m => S.mktFilter.has(m) && pts.some(e => e.prop.market === m));
+  if (present.length && present.indexOf(S.dash.scm) < 0) S.dash.scm = present[0];
+  const m = S.dash.scm;
+  const seg = `<div class="fchips" role="group" aria-label="Market" style="margin-bottom:10px">${Object.keys(MKT).filter(k => S.mktFilter.has(k)).map(k =>
+    `<span data-sm="${k}" class="fchip ${k === m ? 'on' : ''} ${present.indexOf(k) < 0 ? 'dim' : ''}">${MKT[k].label}</span>`).join('')}</div>`;
+  const head = `<h3>Model vs DK line</h3><div class="sub">Each prop's DK line against the model's projection. Above the diagonal the model is higher than the line; below, lower.</div>${seg}`;
+  const ps = pts.filter(e => e.prop.market === m);
+  if (!ps.length) return `<div class="dcard">${head}<div class="note">No ${MKT[m] ? MKT[m].label : ''} props in this slate.</div></div>`;
+
+  const W = dashWidth(), H = Math.round(Math.min(400, Math.max(280, W * 0.75)));
+  const PL = 48, PR = 14, PT = 12, PB = 42;
+  const vals = ps.flatMap(e => [e.prop.line, e.pj.mean]);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.08 || 3; lo = Math.max(0, lo - pad); hi += pad;
+  const x = v => PL + (v - lo) / (hi - lo) * (W - PL - PR), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+  const tk = nTicks(lo, hi, W < 420 ? 4 : 6);
+  const grid = tk.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="${PT}" y2="${H-PB}" stroke="#3a3a3c" stroke-width="1"/>
+      <text x="${x(t)}" y="${H-PB+17}" font-size="12" fill="#8e8e93" text-anchor="middle">${t}</text>
+      <line x1="${PL}" x2="${W-PR}" y1="${y(t)}" y2="${y(t)}" stroke="#3a3a3c" stroke-width="1"/>
+      <text x="${PL-7}" y="${y(t)+4}" font-size="12" fill="#8e8e93" text-anchor="end">${t}</text>`).join('');
+  const zones = `<path d="M${x(lo)},${y(lo)}L${x(hi)},${y(hi)}L${x(lo)},${y(hi)}Z" fill="${OVER_C}" fill-opacity=".07"/>
+    <path d="M${x(lo)},${y(lo)}L${x(hi)},${y(hi)}L${x(hi)},${y(lo)}Z" fill="${UNDER_C}" fill-opacity=".07"/>
+    <line x1="${x(lo)}" y1="${y(lo)}" x2="${x(hi)}" y2="${y(hi)}" stroke="#c7c7cc" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="${PL+8}" y="${PT+16}" font-size="12" font-weight="700" fill="${OVER_C}" letter-spacing=".8">▲ OVER SIDE</text>
+    <text x="${W-PR-8}" y="${H-PB-9}" font-size="12" font-weight="700" fill="${UNDER_C}" text-anchor="end" letter-spacing=".8">UNDER SIDE ▼</text>`;
+  const order = { near:0, shaky:1, edge:2 };
+  const sorted = [...ps].sort((a,b) => order[a.dtag] - order[b.dtag] || a.best.ev - b.best.ev);
+  const top = ps.filter(e => e.dtag === 'edge').sort((a,b) => b.best.ev - a.best.ev).slice(0, 3);
+  const placed = [];
+  const labels = top.map(e => { const px = x(e.prop.line), py = y(e.pj.mean), right = px < W * 0.62;
+    if (placed.some(q => Math.abs(q[1] - py) < 16 && Math.abs(q[0] - px) < 80)) return '';   // never stack names
+    placed.push([px, py]);
+    return `<text x="${px + (right ? 11 : -11)}" y="${py + 4}" font-size="12.5" font-weight="600" fill="#f5f5f7" text-anchor="${right ? 'start' : 'end'}"
+      paint-order="stroke" stroke="#1c1c1e" stroke-width="3">${lastName(e.prop.player)}</text>`; }).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="DK line versus model projection, ${MKT[m].label}">
+    ${grid}${zones}${sorted.map(e => dashMark(e, x(e.prop.line), y(e.pj.mean))).join('')}${labels}
+    <text x="${PL + (W-PL-PR)/2}" y="${H-4}" font-size="12.5" fill="#ebebf599" text-anchor="middle">DK line</text>
+    <text transform="translate(12 ${PT + (H-PT-PB)/2}) rotate(-90)" font-size="12.5" fill="#ebebf599" text-anchor="middle">Model projection</text></svg>`;
+  const skew = MKT[m].dist === 'lognormal'
+    ? `${MKT[m].label[0].toUpperCase() + MKT[m].label.slice(1)} are lopsided: a few long plays lift the average, so the typical game lands below the projection. A dot a little above the diagonal can still be an Under.`
+    : `Distance from the diagonal isn't the edge by itself. The price and how much the model trusts this player decide the EV.`;
+  return `<div class="dcard">${head}${svg}<div class="dtip">Hover or tap a mark</div>${dashLegend(`<span><i style="color:#ffd60a">◯</i>has a warning badge</span>`)}
+    <div class="foot">${skew}</div></div>`;
+}
+
+/* x axis runs on the price's implied chance, so -110 and +110 sit as far apart as they really are. */
+const PRICE_TICKS = [-180, -150, -125, 100, 125, 150, 200];
+function priceCard(pts){
+  const head = `<h3>EV vs price</h3><div class="sub">Big EV at a long price is a lottery ticket, not a sure thing. The best bets usually sit top left.</div>`;
+  const ps = pts.filter(e => e.best.price !== null && e.best.price !== undefined);
+  if (!ps.length) return `<div class="dcard">${head}<div class="note">No props priced in this slate.</div></div>`;
+  const W = dashWidth(), H = Math.round(Math.min(380, Math.max(270, W * 0.7)));
+  const PL = 44, PR = 14, PT = 14, PB = 42;
+  const pHi = amToProb(-180), pLo = amToProb(200);
+  const px = a => { const p = Math.min(pHi, Math.max(pLo, amToProb(a))); return PL + (pHi - p) / (pHi - pLo) * (W - PL - PR); };
+  const evs = ps.map(e => e.best.ev);
+  const yLo = Math.max(-15, Math.min(-4, ...evs)), yHi = Math.max(S.minev + 4, ...evs) + 1;
+  const y = v => PT + (1 - (Math.max(yLo, Math.min(yHi, v)) - yLo) / (yHi - yLo)) * (H - PT - PB);
+  const xt = PRICE_TICKS.filter(t => W >= 420 || (t !== -125 && t !== 125));
+  const grid = xt.map(t => `<line x1="${px(t)}" x2="${px(t)}" y1="${PT}" y2="${H-PB}" stroke="#3a3a3c" stroke-width="1"/>
+      <text x="${px(t)}" y="${H-PB+17}" font-size="12" fill="#8e8e93" text-anchor="middle">${am(t)}</text>`).join('')
+    + nTicks(yLo, yHi, 5).map(t => `<line x1="${PL}" x2="${W-PR}" y1="${y(t)}" y2="${y(t)}" stroke="#3a3a3c" stroke-width="1"/>
+      <text x="${PL-7}" y="${y(t)+4}" font-size="12" fill="#8e8e93" text-anchor="end">${t > 0 ? '+' : ''}${t}%</text>`).join('');
+  const xe = px(100), ym = y(S.minev);
+  const ql = (tx, ty, t, anchor, c) => `<text x="${tx}" y="${ty}" font-size="11.5" font-weight="700" letter-spacing=".8" fill="${c}" text-anchor="${anchor}" paint-order="stroke" stroke="#1c1c1e" stroke-width="3">${t}</text>`;
+  const quads = `<rect x="${PL}" y="${PT}" width="${xe-PL}" height="${ym-PT}" fill="#ff9f0a" fill-opacity=".07"/>
+    <line x1="${xe}" x2="${xe}" y1="${PT}" y2="${H-PB}" stroke="#c7c7cc" stroke-width="1.5"/>
+    <line x1="${PL}" x2="${W-PR}" y1="${ym}" y2="${ym}" stroke="#c7c7cc" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="${W-PR-4}" y="${ym-6}" font-size="11.5" fill="#c7c7cc" text-anchor="end">your Min EV</text>
+    ${ql(PL+8, PT+15, 'SOLID EDGE', 'start', '#ff9f0a')}${ql(W-PR-8, PT+15, 'LOTTERY TICKET', 'end', '#ebebf599')}
+    ${ql(PL+8, H-PB-9, 'PRICE TOO STEEP', 'start', '#ebebf599')}${ql(W-PR-8, H-PB-9, 'PASS', 'end', '#ebebf599')}`;
+  const order = { near:0, shaky:1, edge:2 };
+  const sorted = [...ps].sort((a,b) => order[a.dtag] - order[b.dtag]);
+  const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="EV against DraftKings price">
+    ${grid}${quads}${sorted.map(e => dashMark(e, px(e.best.price), y(e.best.ev))).join('')}
+    <text x="${PL + (W-PL-PR)/2}" y="${H-4}" font-size="12.5" fill="#ebebf599" text-anchor="middle">DK price  (favourite ← even → long shot)</text>
+    <text transform="translate(12 ${PT + (H-PT-PB)/2}) rotate(-90)" font-size="12.5" fill="#ebebf599" text-anchor="middle">EV</text></svg>`;
+  return `<div class="dcard">${head}${svg}<div class="dtip">Hover or tap a mark</div>${dashLegend(`<span><i style="color:#ffd60a">◯</i>has a warning badge</span>`)}
+    <div class="foot">A long price needs to hit less often to pay, so a small miss in the projection swings its EV a lot. Prices past −180 or +200 are pinned to the edge.</div></div>`;
+}
+
+const HG_HEAD = { player_pass_yds:'Pass yds', player_rush_yds:'Rush yds', player_reception_yds:'Rec yds', player_receptions:'Catches' };
+/** Game × market heat grid. One hue: deeper orange = bigger best EV. */
+function heatCard(d){
+  const mk = Object.keys(MKT);
+  const head = `<h3>Where the action is</h3><div class="sub">Best EV per game and market. Tap a cell to narrow the dashboard to that game and market; tap a game to narrow to it.</div>`;
+  if (!d.winGames.length) return `<div class="dcard">${head}<div class="note">No games in this slate.</div></div>`;
+  const cell = (g, m) => {
+    if (!S.mktFilter.has(m)) return `<div class="c na" style="background:var(--bg3)"><span class="k">off</span></div>`;
+    const ps = d.pool.filter(e => e.game.game_id === g.game_id && e.prop.market === m && e.dtag !== 'shaky');
+    if (!ps.length) return `<div class="c na" style="background:var(--bg3)">—</div>`;
+    const best = Math.max(...ps.map(e => e.best.ev)), n = ps.filter(e => e.dtag === 'edge').length;
+    const a = best <= 0 ? 0 : best < S.minev ? 0.06 + 0.12 * best / S.minev : 0.32 + 0.6 * Math.min(1, (best - S.minev) / 8);
+    const on = S.dash.game === g.game_id && S.dash.scm === m;
+    return `<div class="c ${on ? 'on' : ''}" data-hc="${g.game_id}|${m}" style="background:${a ? `rgba(255,159,10,${a.toFixed(2)})` : 'var(--bg3)'};color:${a > 0.55 ? '#000' : best < 0 ? 'var(--t3)' : 'var(--t)'}"
+      title="${g.away}@${g.home} ${MKT[m].label}: best ${evTxt(best)}, ${n} edge${n === 1 ? '' : 's'}"><span class="v">${evTxt(best)}</span><span class="k">${n ? n + ' edge' + (n === 1 ? '' : 's') : 'none'}</span></div>`;
+  };
+  const rows = d.winGames.map(g => `<div class="gl ${S.dash.game === g.game_id ? 'on' : ''}" data-hg="${g.game_id}"><b>${g.away}@${g.home}</b><span>${kickShort(g)}</span></div>
+    ${mk.map(m => cell(g, m)).join('')}`).join('');
+  return `<div class="dcard">${head}<div class="hg" style="grid-template-columns:var(--hgl,minmax(80px,1.1fr)) repeat(${mk.length},minmax(0,1fr))">
+    <div></div>${mk.map(m => `<div class="hh">${HG_HEAD[m] || MKT[m].label}</div>`).join('')}${rows}</div>
+    <div class="foot">Shaky plays are left out of the colours. A pale cell is a near miss under your Min EV.</div></div>`;
+}
+
+/** Record check: does a bigger EV actually win more? All logged board plays this season. */
+function recCheckCard(){
+  const head = `<h3>Record check</h3><div class="sub">Every graded board play this season (not just this slate), grouped by the EV logged at the time. Bars show return per bet.</div>`;
+  if (!S.rec) {
+    if (!S._recLoading) { S._recLoading = true; loadRecord().finally(() => { S._recLoading = false; }); }
+    return `<div class="dcard full">${head}<div class="note"><span class="spin"></span> loading record…</div></div>`;
+  }
+  const list = S.rec.filter(p => p.source !== 'manual' && !(p.badges || []).includes('off-board') && /^(win|loss|push)$/.test(p.result));
+  if (!list.length) return `<div class="dcard full">${head}<div class="note">No graded plays yet.</div></div>`;
+  const groups = (defs, val) => defs.map(([l, lo, hi]) => { const ps = list.filter(p => { const v = val(p); return v !== null && v !== undefined && v >= lo && v < hi; });
+    return Object.assign({ l }, recSummary(ps)); }).filter(g => g.risked);
+  const ev = groups([['+2–3%', -99, 3], ['+3–5%', 3, 5], ['+5–8%', 5, 8], ['+8% up', 8, 999]], p => p.ev);
+  const pr = groups([['−110 & shorter', -9999, -109.5], ['−109 to +109', -109.5, 110], ['+110 to +149', 110, 150], ['+150 & up', 150, 99999]], p => p.price);
+  const all = [...ev, ...pr], span = Math.max(15, ...all.map(g => Math.abs(g.roi || 0)));
+  const row = g => { const r = g.roi || 0, w = Math.min(50, Math.abs(r) / span * 50);
+    return `<div class="rcb-r ${g.risked < 20 ? 'thin' : ''}" title="${g.risked} graded plays${g.risked < 20 ? ' — too few to read much into' : ''}">
+      <div class="lb">${g.l}</div>
+      <div class="trk"><div class="mid"></div><div class="bar" style="${r >= 0 ? `left:50%;border-radius:0 4px 4px 0` : `right:50%;border-radius:4px 0 0 4px`};width:${w}%;background:${r >= 0 ? 'var(--gr)' : 'var(--r)'}"></div></div>
+      <div class="nm"><b style="color:${upColor(r)}">${r > 0 ? '+' : ''}${R(r, 1)}%</b> · ${g.W}–${g.L}${g.P ? '–' + g.P : ''}</div></div>`; };
+  const tot = recSummary(list);
+  return `<div class="dcard full">${head}<div class="rcb">
+    <h4>By EV when logged</h4>${ev.map(row).join('')}
+    <h4>By DK price</h4>${pr.map(row).join('')}</div>
+    <div class="foot">All ${tot.risked} graded plays: ${tot.W}–${tot.L} · <span style="color:${upColor(tot.units)}">${sgn(tot.units, 1)}u</span>.
+      Faded rows have under 20 plays. If the bigger EV bands don't earn more than the small ones, treat big EV numbers with suspicion: they're more likely a projection miss than a bigger edge.</div></div>`;
+}
+
+function renderDash(){
+  if (!S.props.length){
+    $('main').innerHTML = `<div class="empty"><b>No odds loaded for Week ${S.week}.</b><br><br>
+      Press <b>↓ Pull odds</b> to fetch player props. The dashboard charts the same props as the Edges tab.</div>`;
+    return;
+  }
+  if (!Object.keys(S.pPrior.players || {}).length || !Object.keys(S.pRates.players || {}).length){
+    $('main').innerHTML = `<div class="empty"><b>Dashboard withheld.</b><br><br>Player rates didn't load, so the projections would be
+      position defaults. Press ↺ to retry.</div>`;
+    return;
+  }
+  const d = dashData();
+  _dashPts = d.pts; _edges = d.res.priced;               // the why panel's ☆ I bet this works from here too
+  const nEdges = d.pts.filter(e => e.dtag === 'edge').length;
+  const bad = d.res.cal ? d.res.cal.bad : [];
+  const notes = (bad.length ? `<div class="warn" style="margin-bottom:12px"><b>${bad.map(r => MKT[r.market].label).join(', ')}</b>
+        ${bad.length === 1 ? 'leans' : 'lean'} far enough to be model bias. Those edges carry a warning; see the calibration table on the Edges tab.</div>` : '')
+    + (!nEdges ? `<div class="note" style="margin-bottom:12px"><b>Nothing clears +${S.minev}% EV in this slate.</b> The charts show the near misses, dimmed.
+        A flat slate is a real answer.</div>` : '');
+  $('main').innerHTML = dashFilters(d) + dashSummary(d) + notes + `<div class="dgrid">
+    ${ladderCard(d.pts)}${priceCard(d.pts)}${scatterCard(d.pts)}${heatCard(d)}${recCheckCard()}</div>`;
+  wireDash();
+}
+
+function wireDash(){
+  const m = $('main');
+  const set = (k, v) => { S.dash[k] = v; saveDash(); render(); };
+  m.querySelectorAll('[data-dw]').forEach(el => el.onclick = () => { S.dash.game = null; set('win', el.dataset.dw); });
+  m.querySelectorAll('[data-dg]').forEach(el => el.onclick = () => set('game', S.dash.game === el.dataset.dg ? null : el.dataset.dg));
+  m.querySelectorAll('[data-hg]').forEach(el => el.onclick = () => set('game', S.dash.game === el.dataset.hg ? null : el.dataset.hg));
+  m.querySelectorAll('[data-sm]').forEach(el => el.onclick = () => set('scm', el.dataset.sm));
+  m.querySelectorAll('[data-hc]').forEach(el => el.onclick = () => {
+    const [g, mk] = el.dataset.hc.split('|'); S.dash.scm = mk; set('game', g);
+  });
+  m.querySelectorAll('[data-dp]').forEach(el => {
+    el.onclick = () => { const e = _dashPts[+el.dataset.dp]; if (e) openEdgeObj(e); };
+    if (el.dataset.tip) el.onmouseenter = () => { const t = el.closest('.dcard').querySelector('.dtip'); if (t) t.textContent = el.dataset.tip; };
+  });
+}
+let _dashRz = null;
+window.addEventListener('resize', () => { clearTimeout(_dashRz); _dashRz = setTimeout(() => { if (S.tab === 'dash' && !S.game) render(); }, 200); });
+
 function syncRoute(){
   const m = location.hash.match(/^#game\/(.+)$/);
   S.game = m ? decodeURIComponent(m[1]) : null;
