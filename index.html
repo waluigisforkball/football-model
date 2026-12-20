@@ -525,6 +525,7 @@ textarea{color:var(--t)}
 .dfs-tb .bar{position:relative;height:22px;background:var(--bg3);border-radius:6px;overflow:hidden}.dfs-tb .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,159,10,.55);border-radius:6px}
 .dfs-tb .bar span{position:relative;font-size:13px;font-weight:700;padding-left:8px;line-height:22px}.dfs-tb .o{text-align:right;color:var(--t2);font-size:14px}
 .dfs-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:40;background:#2c2c2e;color:var(--t1);border:1px solid var(--g);border-radius:999px;padding:10px 16px;font-size:14.5px;box-shadow:0 6px 24px rgba(0,0,0,.6);cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
+.mkc{margin-left:6px;font:inherit;font-size:12px;font-weight:700;color:var(--g);background:var(--gd);border:1px solid var(--g);border-radius:999px;padding:2px 9px;cursor:pointer;vertical-align:2px}
 .dfs-r:last-child{border-bottom:none}.dfs-r .x{text-align:right}.dfs-r.cut .n,.dfs-r.cut .x{opacity:.4}
 .dfs-r .ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--b1);background:var(--bg3);color:var(--t3);font-size:15px;cursor:pointer;padding:0}
 .dfs-r .ic.on{background:var(--gd);border-color:var(--g);color:var(--g)}.dfs-r .ic.bad.on{background:var(--rd);border-color:var(--r);color:var(--r)}
@@ -535,7 +536,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.30</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.31</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -3439,7 +3440,7 @@ function dfsCharts(b, used){
   const show = b.type === 'showdown', D = S.dfs, list = DFS_CHARTS.filter(c => show || !c[2]);
   const k = list.some(c => c[0] === D.chart) ? D.chart : 'ov', P = b.players.filter(p => p.pts >= 3 && !D.cut.includes(p.id));
   const pf = v => Math.round(v) + '%', tipB = p => `${p.name} · ${p.pos} · ${money(p.sal)} · ${f1(p.pts)} pts · ${f1(p.value)} per $1k · ${pct0(p.own)} owned`;
-  let sub = '', body = '';
+  let sub = '', body = '', top = '';
   if (k === 'ov') {
     const mo = dfsMed(P.map(p => p.own*100)), mv = dfsMed(P.map(p => p.value)), X1 = Math.max(...P.map(p => p.own*100))*1.08, Y1 = Math.max(...P.map(p => p.value))*1.1;
     const Y0 = Math.max(0, Math.floor(Math.min(...P.map(p => p.value))*0.85*5)/5);
@@ -3469,13 +3470,16 @@ function dfsCharts(b, used){
   } else if (k === 'tier') {
     const tiers = show ? [['Under $3k', 0, 3000], ['$3k–$7k', 3000, 7000], ['$7k+', 7000, 1e9]] : [['Under $4.5k', 0, 4500], ['$4.5k–$6.5k', 4500, 6500], ['$6.5k+', 6500, 1e9]];
     const vm = Math.max(...P.map(p => p.value)), mine = new Set(dfsMineIds());
+    const ts = { value:[p => -p.value, 'Value'], pts:[p => -p.pts, 'Points'], sal:[p => -p.sal, 'Salary'], low:[p => p.sal, 'Cheapest'], own:[p => p.own, 'Least owned'], ...(show ? { boom:[p => -(p.boom || 0), 'Boom'] } : {}) };
+    const tk = ts[D.tsort] ? D.tsort : 'value';
     sub = 'The best points per $1k at each price, for filling the last spots. Bar = value; the right side shows ownership.';
-    body = tiers.map(([n, lo, hi]) => { const l = P.filter(p => p.sal >= lo && p.sal < hi).sort((a, c) => c.value - a.value).slice(0, 6);
+    top = `<div class="fchips" style="margin:2px 0 4px"><span style="color:var(--t3);font-size:13px;align-self:center;margin-right:4px">Sort</span>${Object.entries(ts).map(([id, [, t]]) => `<button class="fchip ${id === tk ? 'on' : ''}" data-dfts="${id}">${t}</button>`).join('')}</div>`;
+    body = tiers.map(([n, lo, hi]) => { const l = P.filter(p => p.sal >= lo && p.sal < hi).sort((a, c) => (tk === 'value' ? 0 : ts[tk][0](a) - ts[tk][0](c)) || c.value - a.value).slice(0, tk === 'value' ? 6 : 8);
       return l.length ? `<div class="sechead" style="margin:14px 0 6px">${n}</div>${l.map(p => `<div class="dfs-tb" data-dfp="${esc(p.id)}"><div class="n"><b>${esc(p.name)}${mine.has(p.id) ? ' <small class="in">✓</small>' : ''}</b><small>${p.pos} · ${money(p.sal)} · ${f1(p.pts)} pts</small></div>
         <div class="bar"><i style="width:${R(p.value/vm*100, 1)}%"></i><span>${f1(p.value)}</span></div><div class="o">${pct0(p.own)}</div></div>`).join('')}` : ''; }).join('');
   } else { sub = 'Above the dashed line = more points than the price usually buys.'; body = dfsChart(b.players, used) || '<p class="note">Not enough players to chart.</p>'; }
   return `<div class="dcard dfs-ch"><h3>Value charts</h3><div class="fchips" style="margin:8px 0 6px">${list.map(([id, t]) => `<button class="fchip ${id === k ? 'on' : ''}" data-dfch="${id}">${t}</button>`).join('')}</div>
-    <div class="sub">${sub} Tap a player to add him to your lineup.</div>${body}</div>`;
+    <div class="sub">${sub} Tap a player to add him to your lineup.</div>${top}${body}</div>`;
 }
 
 /* ---------- my lineups + DraftKings export (v2.30) ---------- */
@@ -3489,13 +3493,13 @@ function dfsMineCur(){
 }
 const dfsMineIds = () => S.dfsFile ? dfsMineCur().list[dfsMineCur().act].filter(Boolean) : [];
 const dfsFits = (slot, pos) => slot === pos || (slot === 'FLEX' && (S.dfsFile.type === 'showdown' || /RB|WR|TE/.test(pos)));
-/** Add to the open lineup: his own spot first, then FLEX; in Showdown the Captain spot only when asked (or when it's all that's left). Again = remove. */
+/** Add to the open lineup: his own spot first, then FLEX. In Showdown the first player added is Captain (Make CPT swaps later). Again = remove. */
 function dfsAdd(id, asCpt){
   const m = dfsMineCur(), L = m.list[m.act], slots = DFS_SLOTS[S.dfsFile.type], p = _dfsB && _dfsB.players.find(x => x.id === id); if (!p) return;
   const at = L.indexOf(id);
   if (at >= 0 && (!asCpt || at === 0)) { L[at] = null; S.dfsMineMsg = null; saveMine(); render(); return; }
   if (at >= 0) L[at] = null;
-  let i = asCpt ? 0 : slots.findIndex((s, j) => !L[j] && s === p.pos);
+  let i = asCpt || (slots[0] === 'CPT' && !L[0] && p.csal) ? 0 : slots.findIndex((s, j) => !L[j] && s === p.pos);   // Showdown: the first player in is Captain
   if (i < 0) i = slots.findIndex((s, j) => !L[j] && s !== 'CPT' && dfsFits(s, p.pos));
   if (i < 0 && slots[0] === 'CPT' && !L[0]) i = 0;
   if (i < 0) S.dfsMineMsg = `No open spot for a ${p.pos}. Tap a filled spot to clear it.`; else { L[i] = id; S.dfsMineMsg = null; }
@@ -3520,9 +3524,9 @@ function dfsMineHtml(){
     <div class="sub" style="margin-bottom:2px"><b style="color:${left < 0 ? 'var(--r)' : 'inherit'}">${money(Math.abs(left))} ${left < 0 ? 'over the cap' : 'left'}</b> · ${s.n} of ${s.ps.length} filled · ${Math.round(s.own*100)}% total ownership${s.n ? ' · tap a player to remove' : ''}</div>
     ${s.typ !== undefined ? `<div class="sub">Sims: typical ${R(s.typ, 0)}, best 10% ${R(s.top, 0)}+</div>` : ''}
     ${S.dfsMineMsg ? `<div class="dfs-q">${esc(S.dfsMineMsg)}</div>` : ''}${s.gone ? `<div class="dfs-q">${s.gone} player${s.gone > 1 ? 's were' : ' was'} excluded or ruled out. Tap to clear.</div>` : ''}
-    ${s.ps.map(x => x.p ? `<div class="dfl-r" data-dfrm="${x.i}"><span class="sl">${x.slot}</span><span class="nm">${esc(x.p.name)}${x.p.q ? ' <b class="qq">Q</b>' : ''}<small>${x.p.pos} · ${x.p.team} ${x.p.team === x.p.g.home ? 'vs' : '@'} ${x.p.opp}</small></span>
+    ${s.ps.map(x => x.p ? `<div class="dfl-r" data-dfrm="${x.i}"><span class="sl">${x.slot}</span><span class="nm">${esc(x.p.name)}${x.p.q ? ' <b class="qq">Q</b>' : ''}${show && x.slot === 'FLEX' && x.p.csal ? ` <button class="mkc" data-dfcp="${x.i}">Make CPT</button>` : ''}<small>${x.p.pos} · ${x.p.team} ${x.p.team === x.p.g.home ? 'vs' : '@'} ${x.p.opp}</small></span>
         <span class="sa">${money(x.k > 1 ? x.p.csal : x.p.sal)}<small>${pct0(x.k > 1 ? x.p.cown : x.p.own)} own</small></span><span class="pt">${f1(x.p.pts*x.k)}</span></div>`
-      : `<div class="dfl-r empty-slot" ${x.id ? `data-dfrm="${x.i}"` : ''}><span class="sl">${x.slot}</span><span class="nm">${x.id ? 'No longer in the pool' : `<small>Tap + on a ${x.slot === 'FLEX' ? (show ? 'player' : 'RB, WR or TE') : x.slot === 'CPT' ? 'player, then Make Captain in his panel' : x.slot}</small>`}</span><span class="sa"></span><span class="pt"></span></div>`).join('')}
+      : `<div class="dfl-r empty-slot" ${x.id ? `data-dfrm="${x.i}"` : ''}><span class="sl">${x.slot}</span><span class="nm">${x.id ? 'No longer in the pool' : `<small>Tap + on a ${x.slot === 'FLEX' ? (show ? 'player' : 'RB, WR or TE') : x.slot === 'CPT' ? 'player: the first one you add is Captain' : x.slot}</small>`}</span><span class="sa"></span><span class="pt"></span></div>`).join('')}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${s.n ? '<button class="btn" data-dfml="clear">Clear</button>' : ''}${m.list.length > 1 ? '<button class="btn" data-dfml="del">Delete this lineup</button>' : ''}</div></div>`;
 }
 /** Every finished lineup on screen, in DraftKings' upload layout: slot headers, player IDs. */
@@ -3644,7 +3648,8 @@ function renderDfs(){
   if ($('dfsMore')) $('dfsMore').onclick = () => { S.dfsAll = true; render(); };
   const on = (a, fn) => m.querySelectorAll(`[data-${a}]`).forEach(el => el.onclick = ev => { ev.stopPropagation(); fn(el.getAttribute('data-' + a)); });
   on('dfst', v => set('stack', +v)); on('dfbk', () => set('back', !D.back)); on('dfpos', v => { S.dfsAll = false; set('pos', v); });
-  on('dfch', v => set('chart', v)); on('dfa', v => dfsAdd(v)); on('dfrm', v => { const mm = dfsMineCur(); mm.list[mm.act][+v] = null; S.dfsMineMsg = null; saveMine(); render(); });
+  on('dfch', v => set('chart', v)); on('dfts', v => set('tsort', v));
+  on('dfcp', v => { const mm = dfsMineCur(), Lm = mm.list[mm.act]; [Lm[0], Lm[+v]] = [Lm[+v], Lm[0]]; S.dfsMineMsg = null; saveMine(); render(); }); on('dfa', v => dfsAdd(v)); on('dfrm', v => { const mm = dfsMineCur(); mm.list[mm.act][+v] = null; S.dfsMineMsg = null; saveMine(); render(); });
   on('dfml', v => { const mm = dfsMineCur(), blank = DFS_SLOTS[f.type].map(() => null);
     if (v === 'new') { mm.list.push(blank); mm.act = mm.list.length - 1; } else if (v === 'clear') mm.list[mm.act] = blank;
     else if (v === 'del') { mm.list.splice(mm.act, 1); mm.act = Math.max(0, mm.act - 1); } else mm.act = +v;
