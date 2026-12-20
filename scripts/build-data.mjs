@@ -25,6 +25,7 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { parsePbp, matchupRatings, teamInfo, ratingsHistory } from './matchup-ratings.mjs';
 import { tagPlays, gameCheck } from './ratings-check.mjs';
+import { dfsFile, DFS_COLS } from './dfs-data.mjs';
 
 const ROOT    = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT     = path.join(ROOT, 'data');
@@ -239,6 +240,17 @@ async function checkFile(season) {
   return gameCheck(W.parseCSV(await text('schedules/games.csv')), _hist, season);
 }
 
+/** Touchdown, interception and DraftKings-points inputs for the DFS tab (see dfs-data.mjs). */
+async function dfsJob(season) {
+  const [players, teams, games] = await Promise.all([
+    text(`stats_player/stats_player_week_${season}.csv`), text(`stats_team/stats_team_week_${season}.csv`), text('schedules/games.csv')]);
+  const r = await fetch(`https://github.com/nflverse/nflverse-data/releases/download/pbp/play_by_play_${season}.csv.gz`,
+                        { headers: { 'User-Agent': 'nfl-slate-build' } });
+  if (!r.ok) throw new Error(`upstream ${r.status} for play_by_play_${season}.csv.gz`);
+  const pbp = parsePbp(zlib.gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8'), DFS_COLS);
+  return dfsFile({ season, pbp, players: W.parseCSV(players), teams: W.parseCSV(teams), games: W.parseCSV(games) });
+}
+
 async function statsThroughWeek(season) {
   const rows = W.parseCSV(await text(`stats_team/stats_team_week_${season}.csv`));
   return rows.filter(r => r.season_type === 'REG').reduce((m, r) => Math.max(m, +r.week || 0), 0);
@@ -283,6 +295,10 @@ await job(`snaps-${SEASON}.json`,      () => snapsFile(SEASON, PRIOR));
 await job(`matchup-ratings-${SEASON}.json`, () => matchupFile(SEASON));
 await job(`ratings-history-${SEASON}.json`, () => historyFile(SEASON));
 await job(`ratings-check-${SEASON}.json`, () => checkFile(SEASON));
+// Last season is final: build its DFS file once, then leave it alone (saves a 20 MB download a night).
+if (fs.existsSync(path.join(OUT, `dfs-${PRIOR}.json`))) files.push(`dfs-${PRIOR}.json`);
+else await job(`dfs-${PRIOR}.json`, () => dfsJob(PRIOR));
+await job(`dfs-${SEASON}.json`, () => dfsJob(SEASON));
 // Grading depends on the worker being up. A worker hiccup must never block the
 // rate tables from committing, so its failure is logged, not fatal.
 { const n = errors.length;

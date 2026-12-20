@@ -495,13 +495,36 @@ textarea{color:var(--t)}
   .hg{--hgl:72px}.hg .gl b{font-size:15px;letter-spacing:0}.hg .c .v{font-size:13.5px}.hg .c{min-height:44px}}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap}
 @media(max-width:600px){.tab{padding:10px 8px;font-size:15.5px}.tab .tl{display:none}}
+/* ---------- DFS (v2.28) ---------- */
+.dfs-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dfs-st{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--t3);margin-top:12px}.dfs-st b{font-weight:600}
+.dfs-note{font-size:14px;line-height:1.45;color:var(--t2);margin-top:8px;padding:9px 12px;background:var(--yd);border-radius:var(--r1)}
+.dfs-ctl{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.dfs-sl input{width:100%;margin:10px 0 4px}.dfs-lb{display:flex;justify-content:space-between;font-size:14px;color:var(--t3)}.dfs-lb b{color:var(--g)}
+.dfs-ln{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dfs-ln .l{font-size:14px;color:var(--t3);margin-right:4px}
+.fchip.cutc{color:var(--r);border-color:var(--r)}
+.dfs-go{min-height:48px;font-size:17px}
+.dfl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dfl-p{font-family:var(--fc);font-size:28px;font-weight:700;line-height:1;white-space:nowrap}.dfl-p span{font-size:16px;color:var(--t3)}
+.dfl-r{display:grid;grid-template-columns:42px minmax(0,1fr) 62px 42px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid rgba(58,58,60,.5);cursor:pointer;font-size:15px}
+.dfl-r .sl{font-size:12.5px;font-weight:700;color:var(--g)}.dfl-r .nm{font-weight:600}.dfl-r small,.dfs-r small{display:block;font-weight:400;font-size:13px;color:var(--t3)}
+.dfl-r .sa{text-align:right;color:var(--t2);font-size:14px}.dfl-r .pt{text-align:right;font-weight:700}
+.qq{display:inline-block;background:var(--yd);color:var(--y);font-size:12px;padding:0 6px;border-radius:5px}
+.dfs-q{font-size:14px;line-height:1.45;padding:9px 12px;border-radius:var(--r1);background:var(--yd);margin-bottom:10px}
+.dfs-f{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dfs-t{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:2px 14px}
+.dfs-r{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 40px 40px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(58,58,60,.5);cursor:pointer;font-size:15.5px}
+.dfs-r:last-child{border-bottom:none}.dfs-r .x{text-align:right}.dfs-r.cut .n,.dfs-r.cut .x{opacity:.4}
+.dfs-r .ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--b1);background:var(--bg3);color:var(--t3);font-size:15px;cursor:pointer;padding:0}
+.dfs-r .ic.on{background:var(--gd);border-color:var(--g);color:var(--g)}.dfs-r .ic.bad.on{background:var(--rd);border-color:var(--r);color:var(--r)}
+@media(max-width:600px){.dfs-r{grid-template-columns:minmax(0,1fr) 44px 46px 38px 38px;gap:5px}.dfs-r .ic{width:38px}.dfs-t{padding:2px 10px}}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.27</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.28</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -516,6 +539,7 @@ textarea{color:var(--t)}
   <div class="tabs">
     <button class="tab on" data-tab="edges">Edges</button>
     <button class="tab" data-tab="dash">Dashboard</button>
+    <button class="tab" data-tab="dfs">DFS</button>
     <button class="tab" data-tab="slate">Slate</button>
     <button class="tab" data-tab="ratings"><span class="tl">Team </span>Ratings</button>
     <button class="tab" data-tab="record">Record</button>
@@ -1067,7 +1091,7 @@ function usageBook(team){
       members.set(normName(p.name), { name:p.name, pos:p.pos, returning:false });
   // Priced this week, no games yet this season, but on this team (last year or per roster):
   // a starter back from injury. Without him in the room, his teammates keep his share.
-  for (const pr of S.props) {
+  for (const pr of [...S.props, ...(S.dfsNames || []).map(player => ({ player }))]) {   // dfsNames: set only while the DFS tab projects
     const n = normName(pr.player);
     if (members.has(n) || ix.cur.has(n)) continue;
     const prev = ix.prior.get(n);
@@ -2503,6 +2527,7 @@ function render(){
   if (S.tab === 'record'){ renderRecord(); return; }
   if (S.tab === 'ratings'){ renderRatings(); return; }
   if (S.tab === 'dash'){ renderDash(); return; }
+  if (S.tab === 'dfs'){ renderDfs(); return; }
 
   if (S.tab === 'slate'){
     loadGameData();                                    // snap shares decide which injuries are notable
@@ -2571,6 +2596,576 @@ function render(){
     if (gl) { ev.stopPropagation(); openGame(gl.dataset.g); return; }
     if (+el.dataset.e >= 0) openEdge(+el.dataset.e);
   });
+}
+
+/* DFS-CORE */
+/* ===================================================================== */
+/* DFS (v2.28) — DraftKings points per player, from the same game and     */
+/* usage projections as the board. Touchdowns come from data/dfs-*.json.  */
+/* ===================================================================== */
+/* Fitted on 2023-25 regular seasons (1,632 team games) against pregame implied points. */
+const DFS_FIT = {
+  ptd:[-0.5106, 0.0892], rtd:[-0.4303, 0.0610],     // team passing / rushing TDs per implied point
+  kick:[3.96, 0.200],                               // kicker DK points
+  allow:[-1.91, 1.089], allow_sd:8.9,               // points charged to a defense
+  int:0.0224, fr:0.50, dtd:0.099, misc:0.20,        // INT per attempt; fumble recoveries, return TDs, safeties+blocks per game
+};
+/* On the 560 graded plays logged through week 15, the posted line landed closer than the model's
+   number in all four markets, so when a player has a line, his yards and catches lean mostly on it. */
+const DFS_MKT_W = 0.8;
+/* Floor (20th percentile) and ceiling (85th) of actual points at a given projection, fitted on weeks 4-15 of 2026:
+   [floor a, b, ceiling a, b, per projected catch]. Receivers who live on catches have lower ceilings. */
+const DFS_Q = {
+  QB:[-9.74,1.23,5.66,1.23,0], RB:[-2.07,0.67,4.45,1.34,0], WR:[-1.86,0.59,5.2,2.61,-3.71],
+  TE:[-0.94,0.47,5.2,2.70,-3.90], DST:[-3.75,0.97,-0.44,1.93,0], K:[-4.2,1.06,8.08,0.69,0],
+};
+
+function dfsMarketMean(name, market){
+  const n = normName(name), pr = S.props.find(p => p.market === market && normName(p.player) === n);
+  if (!pr || !(pr.line > 0)) return null;
+  const f = fairOf(pr), p = f.over !== null && f.over !== undefined ? f.over : f.under !== null && f.under !== undefined ? 1 - f.under : null;
+  if (p === null || p < 0.2 || p > 0.8) return null;
+  const d = MKT[market]; let lo = pr.line*0.3, hi = pr.line*3 + 2;         // the mean that makes this line fair
+  for (let i = 0; i < 40; i++) { const m = (lo + hi)/2; if (pOver(m, d.sd(m), pr.line, d.dist) < p) lo = m; else hi = m; }
+  return (lo + hi)/2;
+}
+
+/** Shrunk TD chance per carry / target: 70% where he gets the ball, 30% what he's scored,
+    this season in full, last season at half weight, pulled toward his position. */
+let _dfsPos = null;
+function dfsPosRates(){
+  if (_dfsPos && _dfsPos.src === S.dfsCur) return _dfsPos;
+  const r = { src:S.dfsCur, xr:{}, xc:{} }, s = {};
+  for (const src of [S.dfsCur, S.dfsPrev]) for (const p of Object.values((src || {}).players || {})) {
+    const q = p.p === 'FB' ? 'RB' : p.p, e = s[q] = s[q] || [0,0,0,0];
+    e[0] += p.xr; e[1] += p.c; e[2] += p.xc; e[3] += p.g;
+  }
+  for (const [q, e] of Object.entries(s)) { r.xr[q] = e[1] ? e[0]/e[1] : 0; r.xc[q] = e[3] ? e[2]/e[3] : 0; }
+  return _dfsPos = r;
+}
+function dfsTdRate(id, pos, kind){
+  const q = pos === 'FB' ? 'RB' : pos, base = dfsPosRates()[kind][q] || 0;
+  const [td, n, k] = kind === 'xr' ? ['rt','c',70] : ['ct','g',60];
+  let a = k*base, b = k;
+  for (const [src, w] of [[S.dfsCur, 1], [S.dfsPrev, 0.5]]) {
+    const p = src && src.players && src.players[id]; if (!p) continue;
+    a += w*(0.7*p[kind] + 0.3*p[td]); b += w*p[n];
+  }
+  return a/b;
+}
+const dfsTier = pa => pa < 1 ? 10 : pa < 7 ? 7 : pa < 14 ? 4 : pa < 21 ? 1 : pa < 28 ? 0 : pa < 35 ? -1 : -4;
+function dfsTierPts(mean){
+  let s = 0, w = 0;
+  for (let pa = 0; pa <= 60; pa++) { const z = (pa - mean)/DFS_FIT.allow_sd, p = Math.exp(-z*z/2); s += p*dfsTier(pa); w += p; }
+  return s/w;
+}
+const dfsRange = (pos, m, rec) => { const q = DFS_Q[pos];
+  return [clamp(q[0] + q[1]*m, 0, m), clamp(q[2] + q[3]*m + q[4]*(rec || 0), m*1.2, Math.max(m*2.4, m + 5))]; };
+
+/** The quarterback who starts: the one books priced, else DraftKings' highest-paid active QB, else the most-used one. */
+function dfsStarter(team, book){
+  const qbs = book.rows.filter(r => r.pos === 'QB' && r.active);
+  if (!qbs.length) return null;
+  const st = qbs.find(r => r.starter); if (st) return st;
+  const sal = r => (S.dfsQB && S.dfsQB.get(team + '|' + r.key)) || 0;
+  return qbs.reduce((a, b) => (sal(b) - sal(a) || b.final.att_share - a.final.att_share) > 0 ? b : a);
+}
+
+/** Every player on both teams of one game, with projected DraftKings points. */
+function dfsGame(g){
+  const proj = project(g), out = [];
+  const F = DFS_FIT, cur = S.dfsCur.teams || {}, prev = (S.dfsPrev && S.dfsPrev.teams) || {};
+  for (const team of [g.away, g.home]) {
+    const opp = team === g.home ? g.away : g.home, me = teamSide(proj, g, team), them = teamSide(proj, g, opp);
+    const pts = me.pts === null ? 22 : me.pts, oPts = them.pts === null ? 22 : them.pts;
+    const book = usageBook(team), qb = dfsStarter(team, book);
+    // team touchdowns from expected points; the pass/run mix leans toward what this team does
+    let ptd = Math.max(0.35, F.ptd[0] + F.ptd[1]*pts), rtd = Math.max(0.25, F.rtd[0] + F.rtd[1]*pts);
+    const ct = cur[team] || { ptd:0, rtd:0 }, mix0 = ptd/(ptd + rtd), tot = ptd + rtd;
+    const mix = (ct.ptd + 25*mix0)/(ct.ptd + ct.rtd + 25);
+    ptd = tot*mix; rtd = tot*(1 - mix);
+    const oInt = cur[opp] || { d_int:0, d_att:0 };
+    const dInt = (oInt.d_int + 400*F.int)/(oInt.d_att + 400);
+
+    // how this pass defense and the wind move yards per throw, on top of the player's own rate
+    const ownY = teamRate(team, 'offense', 'ypa') || FALLBACK.ypa, matchP = (ownY*0.65 + (teamRate(opp, 'defense', 'ypa') || FALLBACK.ypa)*0.35)/ownY*proj.wf.mult;
+
+    const rows = [];
+    for (const r of book.rows) {
+      if (!r.active || (r.pos === 'QB' && r !== qb)) continue;
+      const id = pidOf(r.name), isQ = r.pos === 'QB';
+      const car = me.carries*(r.final.carry_share || 0), tgt = isQ ? 0 : me.att*(r.final.target_share || 0)*0.955;
+      let ry = car*((playerRate(r.name, r.pos, 'ypc') || me.ypc)*0.55 + me.ypc*0.45);
+      const olA = r.pos === 'RB' ? 1 + me.ol.sev*0.06 : me.ol.mult;
+      let cy = tgt*(playerRate(r.name, r.pos, 'ypt') || 7.5)*olA*me.qc.ypa*matchP;
+      let rec = tgt*(playerRate(r.name, r.pos, 'catch_rate') || 0.65)*me.qc.catch;
+      const att = isQ ? me.att*0.97 : 0;
+      let py = att*((playerRate(r.name, 'QB', 'ypa') || me.ypa)*0.6 + me.ypa*0.4);
+      const lines = []; let rK = 1, cK = 1;
+      const lean = (m, v, short) => { const x = dfsMarketMean(r.name, m); if (x === null) return v; lines.push(short); return DFS_MKT_W*x + (1 - DFS_MKT_W)*v; };
+      if (isQ) py = lean('player_pass_yds', py, 'pass yds');
+      const ry0 = ry, cy0 = cy;
+      if (car > 0.5) { ry = lean('player_rush_yds', ry, 'rush yds'); if (ry0 > 3) rK = clamp(ry/ry0, 0.5, 2); }
+      if (tgt > 0.5) { cy = lean('player_reception_yds', cy, 'rec yds'); rec = lean('player_receptions', rec, 'catches'); if (cy0 > 3) cK = clamp(cy/cy0, 0.5, 2); }
+      rows.push({ name:r.name, key:r.key, pos:r.pos === 'FB' ? 'RB' : r.pos, team, opp, g, id, car, tgt, att, ry, cy, rec, py, lines,
+                  wr: car*rK*dfsTdRate(id, r.pos, 'xr'), wc: tgt*cK*dfsTdRate(id, r.pos, 'xc'),
+                  questionable:r.questionable, returning:r.returning, gain:[...r.gain.carry_share, ...r.gain.target_share] });
+    }
+    const WR = rows.reduce((s, r) => s + r.wr, 0), WC = rows.reduce((s, r) => s + r.wc, 0);
+    for (const r of rows) {
+      r.rtd = WR ? rtd*r.wr/WR : 0; r.ctd = WC ? ptd*r.wc/WC : 0; r.ptd = r.pos === 'QB' ? ptd*0.97 : 0;
+      const a = (S.dfsCur.players || {})[r.id], b = ((S.dfsPrev || {}).players || {})[r.id];
+      const iA = (a ? a.a : 0) + (b ? b.a*0.5 : 0), iI = (a ? a.i : 0) + (b ? b.i*0.5 : 0);
+      r.int = r.pos === 'QB' ? r.att*((iI + 300*F.int)/(iA + 300))*(dInt/F.int) : 0;
+      const bonus = 3*((r.py > 120 ? pOver(r.py, MKT.player_pass_yds.sd(r.py), 299.5, 'normal') : 0)
+        + (r.ry > 12 ? pOver(r.ry, MKT.player_rush_yds.sd(r.ry), 99.5, 'lognormal') : 0)
+        + (r.cy > 12 ? pOver(r.cy, MKT.player_reception_yds.sd(r.cy), 99.5, 'lognormal') : 0));
+      r.pts = (r.py*0.04 + r.ptd*4 - r.int + r.ry*0.1 + r.rtd*6 + r.cy*0.1 + r.ctd*6 + r.rec + bonus);
+      r.avg = a ? a.avg : null; r.l5 = a ? a.l5 : null; r.gp = a ? a.gp : 0;
+      out.push(r);
+    }
+    // team defense: facing the other offense
+    const sr = ((them.dropbacks ? them.sacks/them.dropbacks : 0.069) + (teamRate(team, 'defense', 'sack_rate') || 0.069))/2;
+    const myInt = cur[team] || { d_int:0, d_att:0 }, oI = cur[opp] || { int:0, att:0 };
+    const ir = ((myInt.d_int + 400*F.int)/(myInt.d_att + 400) + (oI.int + 400*F.int)/(oI.att + 400))/2;
+    const sk = them.dropbacks*sr, di = them.att*ir, allow = Math.max(3, F.allow[0] + F.allow[1]*oPts);
+    const dst = (cur[team] || {}).dst;
+    out.push({ name:team + ' DST', key:'dst', pos:'DST', team, opp, g, sk, int:di, allow, lines:[], gain:[],
+               pts:sk + 2*di + 2*F.fr + 6*F.dtd + 2*F.misc/2 + dfsTierPts(allow), avg:dst ? dst.avg : null, l5:dst ? dst.l5 : null, gp:dst ? dst.gp : 0 });
+    const ks = (S.dfsCur.kickers || []).filter(k => k.t === team);
+    out.push({ name:null, key:'k', pos:'K', team, opp, g, lines:[], gain:[], pts:F.kick[0] + F.kick[1]*pts, ks });
+  }
+  for (const p of out) [p.floor, p.ceil] = dfsRange(p.pos, p.pts, p.rec);
+  return out;
+}
+/* /DFS-CORE */
+/* ---------- lineup optimizer ----------
+   Exact, not greedy. For each QB it tries every combination of players from his own game, and fills the
+   other spots from knapsack tables that know the best possible finish for any salary left. It stops only
+   when nothing unexplored could beat the lineup in hand. Salaries are in $100s (cap 500). */
+const DFS_CAP = 500, DFS_LOCK = 1000;
+/** t[i][c][s]: best value of exactly c players from list[i..] costing at most s. */
+function dfsTables(list, cmax){
+  const N = DFS_CAP + 1, t = new Array(list.length + 1);
+  const none = new Float32Array(N).fill(-1e9), zero = new Float32Array(N);
+  t[list.length] = Array.from({ length:cmax + 1 }, (_, c) => c ? none : zero);
+  for (let i = list.length - 1; i >= 0; i--) {
+    const w = list[i].sal, v = list[i].val, nx = t[i + 1];
+    t[i] = [zero];
+    for (let c = 1; c <= cmax; c++) {
+      const a = new Float32Array(nx[c]), b = nx[c - 1];
+      for (let s = w; s < N; s++) { const x = b[s - w] + v; if (x > a[s]) a[s] = x; }
+      t[i].push(a);
+    }
+  }
+  return t;
+}
+function dfsConv(a, b){
+  const N = DFS_CAP + 1, o = new Float32Array(N).fill(-1e9);
+  for (let i = 0; i < N; i++) {
+    if (a[i] < -1e8 || (i && a[i] === a[i - 1])) continue;
+    const x = a[i];
+    for (let s = i, j = 0; s < N; s++, j++) { const v = x + b[j]; if (v > o[s]) o[s] = v; }
+  }
+  return o;
+}
+/** Drop players who are both dearer and worse than plenty of others at their spot. */
+function dfsTrim(list, keep){
+  return list.filter(p => p.lock || list.reduce((n, q) => n + (q !== p && q.sal <= p.sal && q.val > p.val ? 1 : 0), 0) < keep);
+}
+const dfsShared = (a, b) => a.reduce((n, p) => n + (b.indexOf(p) >= 0 ? 1 : 0), 0);
+
+function dfsClassic(pool, o){
+  const by = k => pool.filter(p => p.pos === k).sort((a, b) => b.val - a.val);
+  const need = pool.filter(p => p.lock).length, lineups = [], E = [], ctx = [];
+  const comps = [[3,3,1], [2,4,1], [2,3,2]];
+  const Q = by('QB'), sk = { RB:by('RB'), WR:by('WR'), TE:by('TE') }, D = by('DST'), memo = new Map();
+  for (const qb of Q) {
+    const gid = qb.gid, out = l => l.filter(p => p.gid !== gid);
+    let sh = memo.get(gid);
+    if (!sh) {
+      sh = { rb:dfsTrim(out(sk.RB), 9), wr:dfsTrim(out(sk.WR), 10), te:dfsTrim(out(sk.TE), 7),
+             inn:[...sk.RB, ...sk.WR, ...sk.TE].filter(p => p.gid === gid).sort((a, b) => b.val - a.val)
+                 .filter((p, i) => p.lock || i < 14) };
+      sh.tr = dfsTables(sh.rb, 3); sh.tw = dfsTables(sh.wr, 4); sh.tt = dfsTables(sh.te, 2);
+      memo.set(gid, sh);
+    }
+    const ds = dfsTrim(D.filter(d => d.team !== qb.opp), 6);              // never the defense facing your own QB
+    if (!ds.length) continue;
+    const td = dfsTables(ds, 1), R2 = [], R1 = [], R0 = [];
+    for (let t = 0; t <= 2; t++) R2[t] = t ? dfsConv(sh.tt[0][t], td[0][1]) : td[0][1];
+    for (let w = 0; w <= 4; w++) R1[w] = R2.map(x => w ? dfsConv(sh.tw[0][w], x) : x);
+    for (let r = 0; r <= 3; r++) R0[r] = R1.map(y => y.map(x => r ? dfsConv(sh.tr[0][r], x) : x));
+    const c = ctx.push({ qb, sh, ds, td, R2, R1 }) - 1, inn = sh.inn;
+    const big = Math.max(new Set(pool.map(p => p.gid)).size <= 3 ? 7 : 5, inn.filter(p => p.lock).length);
+    const walk = (i, pick, n, v, s, stack, back) => {
+      if (stack >= o.stack && (!o.back || back))
+        for (const m of comps) {
+          const r = m[0] - n[0], w = m[1] - n[1], t = m[2] - n[2];
+          if (r < 0 || w < 0 || t < 0 || s > DFS_CAP) continue;
+          const ub = v + R0[r][w][t][DFS_CAP - s];
+          if (ub > 0) E.push({ ub, c, pick, r, w, t, v, s });
+        }
+      if (pick.length >= big) return;
+      for (let j = i; j < inn.length; j++) {
+        const p = inn[j], k = p.pos === 'RB' ? 0 : p.pos === 'WR' ? 1 : 2;
+        if (n[k] >= [3,4,2][k] || s + p.sal > DFS_CAP) continue;
+        const m = n.slice(); m[k]++;
+        walk(j + 1, pick.concat(p), m, v + p.val, s + p.sal, stack + (p.team === qb.team && k ? 1 : 0), back || p.team === qb.opp);
+      }
+    };
+    walk(0, [], [0,0,0], qb.val, qb.sal, 0, false);
+  }
+  E.sort((a, b) => b.ub - a.ub);
+  let nodes = 0;
+  for (let k = 0; k < o.n; k++) {
+    let best = 0, got = null;
+    for (const e of E) {
+      if (e.ub <= best + 1e-3 || nodes > 3e6) break;
+      const x = ctx[e.c], cur = [x.qb, ...e.pick];
+      const fits = () => lineups.every(l => dfsShared(cur, l) <= 9 - o.diff);
+      const stage = [[x.sh.rb, x.sh.tr, x.R1[e.w][e.t]], [x.sh.wr, x.sh.tw, x.R2[e.t]], [x.sh.te, x.sh.tt, x.td[0][1]], [x.ds, x.td, null]];
+      const cnt = [e.r, e.w, e.t, 1];
+      const go = (st, i, left, v, s) => {
+        nodes++;
+        while (st < 4 && left === 0) { st++; i = 0; left = st < 4 ? cnt[st] : 0; }
+        if (st === 4) {
+          if (v > best && cur.some(p => p.gid !== cur[0].gid) && cur.filter(p => p.lock).length === need && fits()) { best = v; got = cur.slice(); }
+          return;
+        }
+        const [list, tab, rest] = stage[st];
+        for (let j = i; j < list.length; j++) {
+          const p = list[j], room = DFS_CAP - s;
+          // best finish using list[j..] for this spot and anyone after it
+          let ub = -1e9; const a = tab[j][left];
+          if (!rest) ub = a[room]; else for (let q = 0; q <= room; q++) { const z = a[q] + rest[room - q]; if (z > ub) ub = z; }
+          if (v + ub <= best + 1e-3 || nodes > 3e6) return;
+          if (p.sal > room) continue;
+          cur.push(p); if (fits()) go(st, j + 1, left - 1, v + p.val, s + p.sal); cur.pop();
+        }
+      };
+      if (fits()) go(0, 0, e.r, e.v, e.s);
+    }
+    if (!got) break;
+    lineups.push(got);
+  }
+  return lineups.map(l => {                                              // seat them: the extra RB/WR/TE is the FLEX
+    const of = k => l.filter(p => p.pos === k).sort((a, b) => b.sal - a.sal), rb = of('RB'), wr = of('WR'), te = of('TE');
+    const flex = rb[2] || wr[3] || te[1];
+    return [['QB', of('QB')[0]], ['RB', rb[0]], ['RB', rb[1]], ['WR', wr[0]], ['WR', wr[1]], ['WR', wr[2]], ['TE', te[0]], ['FLEX', flex], ['DST', of('DST')[0]]];
+  });
+}
+
+function dfsShowdown(pool, o){
+  const need = pool.filter(p => p.lock || p.cpt).length, mustC = pool.find(p => p.cpt), lineups = [];
+  const caps = pool.filter(p => p.csal && (!mustC || p === mustC));
+  const all = pool.slice().sort((a, b) => b.val - a.val);
+  const C = caps.map(c => { const list = all.filter(p => p !== c), t = dfsTables(list, 5);
+    return { c, list, t, v:(c.val - (c.lock || c.cpt ? DFS_LOCK : 0))*1.5 + (c.lock || c.cpt ? DFS_LOCK : 0) }; })
+    .map(x => ({ ...x, ub:x.c.csal <= DFS_CAP ? x.v + x.t[0][5][DFS_CAP - x.c.csal] : -1 })).sort((a, b) => b.ub - a.ub);
+  let nodes = 0;
+  for (let k = 0; k < o.n; k++) {
+    let best = 0, got = null;
+    for (const x of C) {
+      if (x.ub <= best + 1e-3) break;
+      const cur = [x.c];
+      const fits = () => lineups.every(l => dfsShared(cur, l) <= 6 - o.diff);
+      const legal = () => new Set(cur.map(p => p.team)).size === 2 && cur.filter(p => p.lock || p.cpt).length === need
+        && (!o.stack || cur.some(q => q.pos === 'QB' && cur.filter(p => p.team === q.team && (p.pos === 'WR' || p.pos === 'TE')).length >= o.stack));
+      const go = (i, left, v, s) => {
+        if (!left) { if (v > best && legal() && fits()) { best = v; got = cur.slice(); } return; }
+        for (let j = i; j < x.list.length; j++) {
+          if (++nodes > 4e6 || v + x.t[j][left][DFS_CAP - s] <= best + 1e-3) return;
+          const p = x.list[j]; if (s + p.sal > DFS_CAP) continue;
+          cur.push(p); if (fits()) go(j + 1, left - 1, v + p.val, s + p.sal); cur.pop();
+        }
+      };
+      go(0, 5, x.v, x.c.csal);
+    }
+    if (!got) break;
+    lineups.push(got);
+  }
+  return lineups.map(l => [['CPT', l[0]], ...l.slice(1).sort((a, b) => b.sal - a.sal).map(p => ['FLEX', p])]);
+}
+
+/* ---------- DFS tab ---------- */
+const DFS_TEAM = { LAR:'LA', JAC:'JAX', WSH:'WAS', ARZ:'ARI', BLT:'BAL', CLV:'CLE', HST:'HOU', OAK:'LV', SD:'LAC' };
+const dkTeam = t => DFS_TEAM[t] || t;
+S.dfs = Object.assign({ gpp:50, stack:1, back:false, pos:'ALL', sort:'pts', lock:[], cut:[], cpt:null }, store.get('nflslate.dfs', {}));
+S.dfsFile = store.get('nflslate.dfsfile', null);
+S.dfsCur = null; S.dfsPrev = null; S.dfsErr = null; S.dfsLineups = null; S.dfsMsg = null; S.dfsAll = false;
+const saveDfs = () => store.set('nflslate.dfs', S.dfs);
+const f1 = v => (+v).toFixed(1);
+const money = v => '$' + v.toLocaleString('en-US');
+
+let _dfsP = null;
+function loadDfs(){
+  if (_dfsP) return _dfsP;
+  return _dfsP = Promise.all([dataFile(`dfs-${SEASON}.json`), dataFile(`dfs-${PRIOR_SEASON}.json`).catch(() => null)])
+    .then(([c, p]) => { S.dfsCur = c; S.dfsPrev = p; S.dfsErr = null; })
+    .catch(e => { S.dfsErr = e.message; _dfsP = null; }).finally(render);
+}
+
+/** DraftKings' salary export. Classic has one row per player; Showdown has a CPT row and a FLEX row. */
+function parseDkCsv(text){
+  const rows = []; let row = [], f = '', q = false;
+  for (const c of text.replace(/^\uFEFF/, '') + '\n') {
+    if (c === '"') q = !q;
+    else if (c === ',' && !q) { row.push(f.trim()); f = ''; }
+    else if (c === '\n' && !q) { row.push(f.trim()); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  // the lineup-upload template puts this table lower down and to the right, so look for the header
+  const low = r => r.map(h => h.toLowerCase());
+  const hi = rows.findIndex(r => low(r).includes('salary') && low(r).includes('name'));
+  if (hi < 0) throw new Error('No Name and Salary columns found. Use the "Export to CSV" file from a DraftKings NFL contest.');
+  const h = low(rows[hi]), at = (r, k) => { const i = h.indexOf(k); return i < 0 ? '' : (r[i] || ''); };
+  const by = new Map(); let show = false, date = null;
+  for (const r of rows.slice(hi + 1)) {
+    const name = at(r, 'name'), sal = parseInt(at(r, 'salary').replace(/[^\d]/g, ''), 10), team = dkTeam(at(r, 'teamabbrev'));
+    const pos = at(r, 'position').toUpperCase().replace(/^D(EF)?$/, 'DST'), slot = at(r, 'roster position').toUpperCase();
+    if (!name || !sal || !team) continue;
+    if (!/^(QB|RB|WR|TE|FB|K|DST)$/.test(pos)) throw new Error(`"${pos || 'blank'}" isn't a football position. This looks like another sport's file.`);
+    const gm = at(r, 'game info').match(/^(\w+)@(\w+)\s+(\d+)\/(\d+)\/(\d+)/);
+    if (gm && !date) date = `${gm[5]}-${gm[3].padStart(2, '0')}-${gm[4].padStart(2, '0')}`;
+    const k = `${name}|${team}|${pos}`, p = by.get(k) || { name, team, pos:pos === 'FB' ? 'RB' : pos, sal:0, csal:0, avg:parseFloat(at(r, 'avgpointspergame')) || 0,
+                                                          game:gm ? dkTeam(gm[1]) + '@' + dkTeam(gm[2]) : '' };
+    if (slot === 'CPT') { p.csal = sal; show = true; } else p.sal = sal;
+    by.set(k, p);
+  }
+  const players = [...by.values()].filter(p => p.sal);
+  if (!players.length) throw new Error('No players with salaries in that file.');
+  return { type:show ? 'showdown' : 'classic', date, players, games:[...new Set(players.map(p => p.game).filter(Boolean))] };
+}
+function dfsUpload(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { S.dfsFile = parseDkCsv(String(rd.result)); S.dfsMsg = null; store.set('nflslate.dfsfile', S.dfsFile);
+          Object.assign(S.dfs, { lock:[], cut:[], cpt:null, pos:'ALL' }); saveDfs(); S.dfsLineups = null; }
+    catch(e) { S.dfsMsg = e.message; }
+    render();
+  };
+  rd.onerror = () => { S.dfsMsg = "That file couldn't be read. Try downloading it again."; render(); };
+  rd.readAsText(file);
+}
+
+const dfsId = p => `${normName(p.name)}|${p.team}|${p.pos}`;
+/** Salaries joined to projections. Players ruled out never reach the pool. */
+function dfsBoard(){
+  const f = S.dfsFile, sg = new Map(S.games.map(g => [g.away + '@' + g.home, g]));
+  const games = f.games.map(x => sg.get(x)).filter(g => g && (!f.date || Math.abs(new Date(g.gameday) - new Date(f.date)) < 5*864e5));
+  if (!games.length) return { games, players:[], out:[], miss:[] };
+  const floor = f.type === 'showdown' ? { QB:4000, RB:2000, WR:2000, TE:2000 } : { QB:5000, RB:4500, WR:3500, TE:3000 };
+  S.dfsNames = f.players.filter(p => p.sal >= (floor[p.pos] || 1e9)).map(p => p.name);
+  S.dfsQB = new Map(f.players.filter(p => p.pos === 'QB').map(p => [p.team + '|' + normName(p.name), p.sal]));
+  _books = new Map(); _qbc = new Map(); _dfc = new Map();
+  const by = new Map(), last = new Map(), players = [], out = [], miss = [];
+  for (const g of games) for (const p of dfsGame(g)) {
+    by.set(p.pos === 'DST' || p.pos === 'K' ? `${p.team}|${p.pos}` : `${p.team}|${p.key}`, p);
+    if (p.name) { const k = `${p.team}|${p.pos}|${p.name[0]}${normName(lastName(p.name))}`; last.set(k, last.has(k) ? null : p); }
+  }
+  const topK = new Map();                                  // one kicker per team: the dearer one
+  for (const p of f.players) if (p.pos === 'K' && p.sal > ((topK.get(p.team) || {}).sal || 0)) topK.set(p.team, p);
+  const live = new Set(games.map(g => g.away + '@' + g.home));
+  for (const c of f.players) {
+    if (!live.has(c.game)) continue;
+    const m = c.pos === 'DST' ? by.get(c.team + '|DST') : c.pos === 'K' ? (topK.get(c.team) === c ? by.get(c.team + '|K') : null)
+      : by.get(`${c.team}|${normName(c.name)}`) || last.get(`${c.team}|${c.pos}|${c.name[0]}${normName(lastName(c.name))}`);
+    if (!m) {
+      const book = _books.get(c.team), r = book && book.byKey.get(normName(c.name));
+      if (c.pos === 'K') continue;
+      if (r && !r.active) { if (c.avg >= 4) out.push({ ...c, why:r.why }); }
+      else { const av = availability(c.name, c.team);
+        if (!av.active) { if (c.avg >= 4) out.push({ ...c, why:av.why }); }
+        else if (c.avg >= 6 && c.pos !== 'QB') miss.push(c); }
+      continue;
+    }
+    let { avg, l5, gp } = m;
+    if (c.pos === 'K') { const k = (m.ks || []).find(k => normName(k.n) === normName(c.name)); if (k) ({ avg, l5, gp } = k); }
+    const name = c.pos === 'DST' ? c.team + ' DST' : c.name, inj = c.pos === 'K' ? availability(c.name, c.team) : null;
+    if (inj && !inj.active && inj.why !== 'no longer on the roster') { out.push({ ...c, why:inj.why }); continue; }
+    const p = { ...m, name, pos:c.pos, sal:c.sal, csal:c.csal, avg, l5, gp, id:dfsId(c),
+                q:!!(m.questionable || (inj && inj.questionable)), value:m.pts/(c.sal/1000) };
+    if (p.pts > 0.3) players.push(p);
+  }
+  S.dfsNames = null; _books = new Map(); _qbc = new Map(); _dfc = new Map();      // leave the betting board's numbers alone
+  return { games, players, out, miss };
+}
+/** What the optimizer maximizes: the projection, leaning to the floor (cash) or the ceiling (tournaments). */
+const dfsVal = p => { const t = (S.dfs.gpp - 50)/50; return p.pts + (t > 0 ? t*0.6*(p.ceil - p.pts) : t*0.6*(p.pts - p.floor)); };
+
+let _dfsB = null;
+function dfsRun(){
+  const b = _dfsB; if (!b || !b.players.length) return;
+  const btn = $('dfsGo'); if (btn) { btn.disabled = true; btn.textContent = 'Comparing lineups…'; }
+  setTimeout(() => {
+    const D = S.dfs, show = S.dfsFile.type === 'showdown';
+    const pool = b.players.filter(p => !D.cut.includes(p.id)).map(p => { const cpt = show && D.cpt === p.id, lock = D.lock.includes(p.id) || cpt;
+      return { ref:p, pos:p.pos, team:p.team, opp:p.opp, gid:p.g.game_id, sal:Math.round(p.sal/100), csal:Math.round(p.csal/100), lock, cpt, val:dfsVal(p) + (lock ? DFS_LOCK : 0) }; });
+    const o = { n:5, diff:2, stack:D.stack, back:D.back };
+    const res = show ? dfsShowdown(pool, o) : dfsClassic(pool, o);
+    S.dfsLineups = { wk:S.week, gpp:D.gpp, stack:D.stack, back:D.back, list:res.map(l => l.map(([slot, x]) => ({ slot, id:x.ref.id }))) };
+    render();
+    const el = $('dfsOut'); if (el) window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight, behavior:'smooth' });
+  }, 30);
+}
+
+const dfsMode = v => v <= 20 ? 'Cash: safe floors' : v < 45 ? 'Leaning cash' : v <= 55 ? 'Balanced' : v < 80 ? 'Leaning tournament' : 'Tournament: big ceilings';
+function dfsLineupHtml(L, i){
+  const show = S.dfsFile.type === 'showdown', by = new Map(_dfsB.players.map(p => [p.id, p]));
+  const ps = L.map(x => ({ slot:x.slot, p:by.get(x.id), k:x.slot === 'CPT' ? 1.5 : 1 }));
+  if (ps.some(x => !x.p)) return `<div class="dcard"><h3>Lineup ${i + 1}</h3><div class="sub" style="color:var(--y)">A player here was ruled out or dropped from the pool. Generate again.</div></div>`;
+  const sum = f => ps.reduce((s, x) => s + f(x.p)*x.k, 0), sal = ps.reduce((s, x) => s + (x.k > 1 ? x.p.csal : x.p.sal), 0);
+  const qs = ps.filter(x => x.p.q);
+  const qb = show ? null : ps.find(x => x.slot === 'QB').p, st = qb ? ps.filter(x => x.p.team === qb.team && /WR|TE/.test(x.p.pos)) : [];
+  return `<div class="dcard dfl"><div class="dfl-h"><h3>Lineup ${i + 1}</h3><div class="dfl-p">${f1(sum(p => p.pts))} <span>pts</span></div></div>
+    <div class="sub">${money(sal)} used · ${money(50000 - sal)} left${st.length ? ` · ${esc(lastName(qb.name))} + ${st.map(x => esc(lastName(x.p.name))).join(' + ')}` : ''}</div>
+    ${qs.length ? `<div class="dfs-q">⚠ ${qs.map(x => esc(x.p.name)).join(', ')} ${qs.length > 1 ? 'are' : 'is'} Questionable. Check before kickoff: an inactive player scores 0.</div>` : ''}
+    ${ps.map(x => `<div class="dfl-r" data-dfp="${esc(x.p.id)}"><span class="sl">${x.slot}</span><span class="nm">${esc(x.p.name)}${x.p.q ? ' <b class="qq">Q</b>' : ''}<small>${x.p.pos} · ${x.p.team} ${x.p.team === x.p.g.home ? 'vs' : '@'} ${x.p.opp}</small></span>
+      <span class="sa">${money(x.k > 1 ? x.p.csal : x.p.sal)}</span><span class="pt">${f1(x.p.pts*x.k)}</span></div>`).join('')}</div>`;
+}
+function dfsStacks(players){
+  const out = [];
+  for (const q of players.filter(p => p.pos === 'QB')) {
+    const c = players.filter(p => p.team === q.team && /WR|TE/.test(p.pos)).sort((a, b) => b.pts - a.pts).slice(0, 2);
+    if (c.length < 2) continue;
+    const all = [q, ...c], pts = all.reduce((s, p) => s + p.pts, 0), sal = all.reduce((s, p) => s + p.sal, 0);
+    const pr = project(q.g), side = teamSide(pr, q.g, q.team);
+    out.push({ q, all, pts, sal, val:pts/(sal/1000), ceil:all.reduce((s, p) => s + p.ceil, 0), tp:side.pts });
+  }
+  return out.sort((a, b) => b.val - a.val).slice(0, 6);
+}
+function dfsChart(players, used){
+  const P = players.filter(p => p.pts >= 4), W = dashWidth(true), H = 320, l = 34, b = 34, t = 10, r = 10;
+  if (P.length < 4) return '';
+  const xs = P.map(p => p.sal), x0 = Math.min(...xs) - 200, x1 = Math.max(...xs) + 200, y1 = Math.max(...P.map(p => p.pts))*1.08;
+  const X = v => l + (v - x0)/(x1 - x0)*(W - l - r), Y = v => H - b - v/y1*(H - t - b);
+  const n = P.length, mx = xs.reduce((a, c) => a + c, 0)/n, my = P.reduce((a, p) => a + p.pts, 0)/n;
+  const k = P.reduce((s, p) => s + (p.sal - mx)*(p.pts - my), 0)/P.reduce((s, p) => s + (p.sal - mx)**2, 0), fit = v => my + k*(v - mx);
+  const over = P.map(p => ({ p, d:p.pts - fit(p.sal) })).sort((a, c) => c.d - a.d), boxes = [];
+  const lab = over.slice(0, 14).map(({ p }) => { const s = p.pos === 'DST' ? p.name : lastName(p.name), w = s.length*7 + 4, right = X(p.sal) + w + 10 > W - r;
+    const bx = [right ? X(p.sal) - w - 8 : X(p.sal) + 8, Y(p.pts) - 8, w, 15];
+    if (boxes.some(o => bx[0] < o[0] + o[2] && o[0] < bx[0] + bx[2] && bx[1] < o[1] + o[3] && o[1] < bx[1] + bx[3])) return '';
+    boxes.push(bx); return `<text x="${right ? X(p.sal) - 8 : X(p.sal) + 8}" y="${Y(p.pts) + 4}" text-anchor="${right ? 'end' : 'start'}" font-size="12.5" fill="#f5f5f7">${esc(s)}</text>`; }).join('');
+  return `<div class="dcard" style="margin-top:14px"><h3>Points vs salary</h3><div class="sub">Above the dashed line = more points than the price usually buys.</div>
+    <svg width="${W}" height="${H}" role="img" aria-label="Projected points against salary">
+    ${nTicks(0, y1, 5).map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c2c2e"/><text x="${l - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#98989f">${v}</text>`).join('')}
+    ${nTicks(x0, x1, W < 500 ? 4 : 7).map(v => `<text x="${X(v)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#98989f">$${R(v/1000, 1)}k</text>`).join('')}
+    <line x1="${X(x0)}" y1="${Y(Math.max(0, fit(x0)))}" x2="${X(x1)}" y2="${Y(Math.min(y1, fit(x1)))}" stroke="#98989f" stroke-dasharray="5 5"/>
+    ${P.map(p => { const u = used.has(p.id); return `<circle cx="${X(p.sal)}" cy="${Y(p.pts)}" r="${u ? 6 : 4}" fill="${u ? '#ff9f0a' : DIM_C}" fill-opacity="${u ? 1 : .5}" stroke="#1c1c1e" stroke-width="1.5"/>`; }).join('')}
+    ${lab}${P.map(p => { const tip = `${p.name} · ${money(p.sal)} · ${f1(p.pts)} pts · ${f1(p.value)} per $1k`.replace(/"/g, '&quot;');
+      return `<circle class="hit" cx="${X(p.sal)}" cy="${Y(p.pts)}" r="12" fill="transparent" data-dfp="${esc(p.id)}" data-tip="${tip}"><title>${tip}</title></circle>`; }).join('')}</svg>
+    <div class="dtip"></div><div class="dleg"><span><i style="color:#ff9f0a">●</i>in Lineup 1</span><span><i style="color:${DIM_C}">●</i>everyone else</span></div></div>`;
+}
+
+/** Where the numbers stand right now: stats, injury reports, odds, and whether inactives are out. */
+function dfsStatus(b){
+  const teams = b.games.flatMap(g => [[g.home, g], [g.away, g]]), fin = teams.filter(([t, g]) => finalReportOut(t, g)).length;
+  const kick = g => Date.parse(`${g.gameday}T${g.gametime || '13:00'}:00-0${/^\d{4}-(0[4-9]|10)/.test(g.gameday) ? 4 : 5}:00`);
+  const first = Math.min(...b.games.map(kick)), mins = (first - Date.now())/6e4, lined = b.players.filter(p => p.lines && p.lines.length).length;
+  const ok = v => `<b style="color:var(--gr)">✓ ${v}</b>`, no = v => `<b style="color:var(--y)">${v}</b>`;
+  const note = mins <= 0 ? 'At least one game on this slate has kicked off. DraftKings locks those players.'
+    : mins <= 90 ? "Inactives should be out. They aren't loaded here automatically, so tap ✕ on anyone ruled out and generate again."
+    : fin < teams.length ? 'Final injury reports aren\'t all in yet. Generate again once they post (usually two days before the game).'
+    : 'Inactives aren\'t out yet. Teams announce them about 90 minutes before kickoff, so check your Questionable players then.';
+  return `<div class="dfs-st"><span>Stats ${ok('through week ' + ((META && META.stats_through_week) || '—'))}</span>
+    <span>Injury reports ${fin === teams.length ? ok('final') : no(`${fin} of ${teams.length} final`)}</span>
+    <span>Posted lines ${lined ? ok(`used for ${lined} players`) : no('none pulled, model only')}</span></div>
+    <div class="dfs-note">${note}</div>`;
+}
+function dfsPlayerPanel(id){
+  const p = _dfsB && _dfsB.players.find(x => x.id === id); if (!p) return;
+  const row = (a, v, pts) => v > 0.04 ? `<tr><td>${a}</td><td>${R(v, v < 3 ? 2 : 1)}</td><td class="hl">${pts >= 0 ? '+' : '−'}${R(Math.abs(pts), 1)}</td></tr>` : '';
+  const big = (p.gain || []).filter(x => x.add >= 0.01);
+  const isO = !/DST|K/.test(p.pos), from = k => p.lines.includes(k) ? ' <small style="color:var(--g)">mostly DK line</small>' : '';
+  const parts = isO ? row('Pass yards' + from('pass yds'), p.py || 0, (p.py || 0)*.04) + row('Pass TDs', p.ptd, p.ptd*4) + row('Interceptions', p.int, -p.int)
+      + row('Rush yards' + from('rush yds'), p.ry, p.ry*.1) + row('Rush TDs', p.rtd, p.rtd*6) + row('Catches' + from('catches'), p.rec, p.rec)
+      + row('Receiving yards' + from('rec yds'), p.cy, p.cy*.1) + row('Receiving TDs', p.ctd, p.ctd*6)
+    : p.pos === 'DST' ? row('Sacks', p.sk, p.sk) + row('Interceptions', p.int, p.int*2) + row('Points allowed', p.allow, dfsTierPts(p.allow)) : '';
+  const D = S.dfs, on = k => D[k].includes(p.id), show = S.dfsFile.type === 'showdown';
+  showModal(`<h2>${esc(p.name)}</h2><p>${p.pos} · ${p.team} ${p.team === p.g.home ? 'vs' : '@'} ${p.opp} · ${money(p.sal)}${p.q ? ' · <b style="color:var(--y)">Questionable</b>' : ''}</p>
+    <div class="dsum" style="margin-top:12px"><div class="t"><div class="v">${f1(p.pts)}</div><div class="l">projected</div></div>
+      <div class="t"><div class="v">${R(p.floor, 0)}–${R(p.ceil, 0)}</div><div class="l">floor to ceiling</div></div>
+      <div class="t"><div class="v">${f1(p.value)}</div><div class="l">points per $1k</div></div></div>
+    ${parts ? `<table><tr><th>Projection</th><th>Amount</th><th>DK pts</th></tr>${parts}</table>` : p.pos === 'K' ? '<p>Kickers are projected from their team\'s expected points only.</p>' : ''}
+    ${p.pos === 'DST' ? '<p>The rest is an average allowance for fumbles, return TDs, safeties and blocks.</p>' : ''}
+    ${big.length ? `<p>Extra work from ${[...new Set(big.map(x => `${esc(x.from)} (${esc(x.why)})`))].join(', ')}.</p>` : ''}
+    ${p.l5 && p.l5.length ? `<p>Actual DK points: <b>${p.avg}</b> a game. Last ${p.l5.length}: ${p.l5.join(', ')}.</p>` : ''}
+    <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn ${on('lock') ? 'on' : ''}" data-dfm="lock">${on('lock') ? '✓ Locked in' : 'Lock in'}</button>
+      ${show && p.csal ? `<button class="btn ${D.cpt === p.id ? 'on' : ''}" data-dfm="cpt">${D.cpt === p.id ? '✓ Captain' : 'Make Captain'}</button>` : ''}
+      <button class="btn ${on('cut') ? 'on' : ''}" data-dfm="cut">${on('cut') ? '✕ Excluded' : 'Exclude'}</button><button class="btn" onclick="closeModal()">Close</button></div>`);
+  $('mpanel').querySelectorAll('[data-dfm]').forEach(el => el.onclick = () => { dfsMark(p.id, el.dataset.dfm); dfsPlayerPanel(id); });
+}
+function dfsMark(id, k){
+  const D = S.dfs, has = k === 'cpt' ? D.cpt === id : D[k].includes(id);
+  D.lock = D.lock.filter(x => x !== id); D.cut = D.cut.filter(x => x !== id); if (D.cpt === id) D.cpt = null;
+  if (!has) { if (k === 'cpt') D.cpt = id; else D[k].push(id); }
+  saveDfs(); render();
+}
+
+const DFS_HOW = `<details class="gx dfs-how"><summary>How to get the salary file<span class="cv">›</span></summary><div class="gxb"><ol class="note" style="margin:0;padding-left:20px">
+  <li>On draftkings.com (use a browser, not the app), open <b>NFL</b> and pick a <b>Classic</b> or <b>Showdown Captain Mode</b> contest.</li>
+  <li>Open the lineup builder and tap <b>Export to CSV</b> by the player list.</li><li>Upload that file here. It stays on this device.</li></ol></div></details>`;
+function renderDfs(){
+  const m = $('main'), f = S.dfsFile;
+  if (S.dfsErr) { m.innerHTML = `<div class="empty"><b>DFS data didn't load.</b><br><br>${esc(S.dfsErr)}<br>Press ↺ Refresh to retry.</div>`; return; }
+  if (!S.dfsCur) { loadDfs(); m.innerHTML = '<div class="empty"><span class="spin"></span> loading…</div>'; return; }
+  const up = `<label class="btn ${f ? '' : 'pull'}" for="dfsIn" style="display:inline-flex;align-items:center">${f ? 'New salary file' : 'Upload DraftKings salaries'}</label><input type="file" id="dfsIn" accept=".csv,text/csv" hidden>`;
+  const err = S.dfsMsg ? `<div class="warn" style="margin:12px 0">${esc(S.dfsMsg)}</div>` : '';
+  const wireUp = () => { $('dfsIn').onchange = e => { if (e.target.files[0]) dfsUpload(e.target.files[0]); }; };
+  if (!f) {
+    m.innerHTML = `<div class="dcard"><h3>Build DraftKings lineups</h3><div class="sub">Projects every player's fantasy points, then finds the best lineups under $50,000. Works for Classic and Showdown.</div>${up}${err}</div><div style="height:12px"></div>${DFS_HOW}`;
+    wireUp(); return;
+  }
+  if (!Object.keys(S.pPrior.players || {}).length || !Object.keys(S.pRates.players || {}).length) {
+    m.innerHTML = `<div class="empty"><b>Projections withheld.</b><br><br>Player rates didn't load, so these numbers would be guesses. Press ↺ Refresh to retry.</div>`; return; }
+  const b = _dfsB = dfsBoard(), D = S.dfs, show = f.type === 'showdown';
+  if (!b.games.length) {
+    const wk = f.date && S.weeks.find(w => w.first <= f.date && f.date <= w.last);
+    m.innerHTML = `<div class="dcard"><h3>That file is for a different week</h3><div class="sub">It covers ${esc(f.games.slice(0, 3).join(', '))}${f.games.length > 3 ? ` and ${f.games.length - 3} more` : ''}${f.date ? ` on ${f.date}` : ''}. You're viewing Week ${S.week}.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${wk && wk.week !== S.week ? `<button class="btn on" id="dfsWk">Go to Week ${wk.week}</button>` : ''}${up}</div>${err}</div>`;
+    wireUp(); if ($('dfsWk')) $('dfsWk').onclick = () => { S.week = wk.week; S.props = []; S.propsMeta = null; load(); };
+    return;
+  }
+  const L = S.dfsLineups && S.dfsLineups.wk === S.week ? S.dfsLineups : null, used = new Set(L && L.list[0] ? L.list[0].map(x => x.id) : []);
+  const stale = L && (L.gpp !== D.gpp || L.stack !== D.stack || L.back !== D.back);
+  const tags = [...D.lock.map(id => ['lock', id]), ...(D.cpt ? [['cpt', D.cpt]] : []), ...D.cut.map(id => ['cut', id])]
+    .map(([k, id]) => [k, id, b.players.find(p => p.id === id)]).filter(x => x[2]);
+  const key = { pts:p => -p.pts, value:p => -p.value, ceil:p => -p.ceil, floor:p => -p.floor, sal:p => -p.sal }[D.sort] || (p => -p.pts);
+  const list = b.players.filter(p => D.pos === 'ALL' || (D.pos === 'FLEX' ? /RB|WR|TE/.test(p.pos) : p.pos === D.pos)).sort((x, y) => key(x) - key(y));
+  const shown = S.dfsAll ? list : list.slice(0, 40), chip = (on, a, t) => `<button class="fchip ${on ? 'on' : ''}" ${a}>${t}</button>`;
+  const stacks = show ? [] : dfsStacks(b.players);
+  m.innerHTML = `<div class="dcard"><div class="dfs-top"><div><h3>${show ? 'Showdown' : 'Classic'} · ${b.games.length} game${b.games.length > 1 ? 's' : ''}</h3>
+        <div class="sub" style="margin-bottom:0">${b.players.length} players · ${show ? 'Captain + 5 FLEX' : 'QB, 2 RB, 3 WR, TE, FLEX, DST'} · $50,000</div></div>${up}</div>${err}${dfsStatus(b)}
+      <div class="dfs-ctl"><div class="dfs-sl"><div class="dfs-lb"><span>Cash</span><b id="dfsMd">${dfsMode(D.gpp)}</b><span>GPP</span></div><input type="range" id="dfsG" min="0" max="100" step="5" value="${D.gpp}" aria-label="Cash to tournament"></div>
+        <div class="dfs-ln"><span class="l">QB stack</span>${chip(D.stack === 0, 'data-dfst="0"', 'None')}${chip(D.stack === 1, 'data-dfst="1"', '+1 receiver')}${chip(D.stack === 2, 'data-dfst="2"', '+2')}${show ? '' : chip(D.back, 'data-dfbk="1"', '+ opponent')}</div>
+        ${tags.length ? `<div class="dfs-ln"><span class="l">Your picks</span>${tags.map(([k, id, p]) => `<button class="fchip ${k === 'cut' ? 'cutc' : 'on'}" data-dfu="${k}|${esc(id)}">${k === 'cut' ? 'No ' : k === 'cpt' ? 'CPT ' : ''}${esc(p.name)} ×</button>`).join('')}</div>` : ''}
+        <button class="btn pull dfs-go" id="dfsGo">${L ? (stale ? 'Generate again with new settings' : 'Generate again') : 'Generate 5 lineups'}</button></div></div>
+    <div id="dfsOut" >${L ? (L.list.length ? `<div class="sechead">${L.list.length} lineups, best first</div><div class="dgrid">${L.list.map(dfsLineupHtml).join('')}</div>`
+        + (L.list.length < 5 ? `<div class="note" style="margin-top:10px">Only ${L.list.length} fit your settings.</div>` : '')
+      : `<div class="empty"><b>No lineup fits those settings.</b><br>Remove a lock or loosen the stack. A defense can't be paired against your own QB.</div>`) : ''}</div>
+    <div class="sechead">Players</div>
+    <div class="dfs-f"><div class="fchips">${['ALL', 'QB', 'RB', 'WR', 'TE', ...(show ? ['K'] : ['FLEX']), 'DST'].map(p => chip(D.pos === p, `data-dfpos="${p}"`, p === 'ALL' ? 'All' : p)).join('')}</div>
+      <select id="dfsS" aria-label="Sort players">${[['pts', 'Points'], ['value', 'Value per $1k'], ['ceil', 'Ceiling'], ['floor', 'Floor'], ['sal', 'Salary']].map(([k, t]) => `<option value="${k}" ${D.sort === k ? 'selected' : ''}>Sort: ${t}</option>`).join('')}</select></div>
+    <div class="dfs-t">${shown.map(p => { const lk = D.lock.includes(p.id) || D.cpt === p.id, ct = D.cut.includes(p.id);
+      return `<div class="dfs-r ${ct ? 'cut' : ''}" data-dfp="${esc(p.id)}"><div class="n"><b>${esc(p.name)}</b>${p.q ? ' <b class="qq">Q</b>' : ''}<small>${p.pos} · ${p.team} ${p.team === p.g.home ? 'vs' : '@'} ${p.opp} · ${money(p.sal)}</small></div>
+        <div class="x"><b>${f1(p.pts)}</b><small>${R(p.floor, 0)}–${R(p.ceil, 0)}</small></div><div class="x v"><b>${f1(p.value)}</b><small>per $1k</small></div>
+        <button class="ic ${lk ? 'on' : ''}" data-dfk="lock|${esc(p.id)}" aria-label="Lock ${esc(p.name)}" aria-pressed="${lk}">✓</button><button class="ic bad ${ct ? 'on' : ''}" data-dfk="cut|${esc(p.id)}" aria-label="Exclude ${esc(p.name)}" aria-pressed="${ct}">✕</button></div>`; }).join('')}</div>
+    ${list.length > shown.length ? `<button class="btn" id="dfsMore" style="width:100%;margin-top:8px">Show all ${list.length}</button>` : ''}
+    ${b.out.length ? `<details class="gx" style="margin-top:12px"><summary>${b.out.length} ruled out<span class="sm">not used</span><span class="cv">›</span></summary><div class="gxb note">${b.out.map(p => `${esc(p.name)} (${esc(p.why)})`).join(', ')}.</div></details>` : ''}
+    ${b.miss.length ? `<div class="note" style="margin-top:8px"><b>No projection:</b> ${b.miss.map(p => esc(p.name)).join(', ')}. Not enough data, so they can't be picked.</div>` : ''}
+    ${stacks.length ? `<div class="sechead">Top stacks by value</div><div class="dgrid">${stacks.map(s => `<div class="dcard"><div class="dfl-h"><h3>${s.q.team} ${s.q.team === s.q.g.home ? 'vs' : '@'} ${s.q.opp}</h3><div class="dfl-p">${f1(s.pts)} <span>pts</span></div></div>
+        <div class="sub" style="margin-bottom:4px">${s.all.map(p => esc(p.name)).join(' + ')}</div><div class="foot" style="margin-top:0">${money(s.sal)} · ${f1(s.val)} per $1k · ceiling ${R(s.ceil, 0)} · team total ${R(s.tp, 1)}</div></div>`).join('')}</div>` : ''}
+    ${dfsChart(b.players, used)}<div style="height:12px"></div>${DFS_HOW}`;
+  wireUp();
+  const set = (k, v) => { D[k] = v; saveDfs(); render(); };
+  $('dfsG').oninput = e => { D.gpp = +e.target.value; $('dfsMd').textContent = dfsMode(D.gpp); }; $('dfsG').onchange = () => { saveDfs(); render(); };
+  $('dfsS').onchange = e => set('sort', e.target.value); $('dfsGo').onclick = dfsRun;
+  if ($('dfsMore')) $('dfsMore').onclick = () => { S.dfsAll = true; render(); };
+  const on = (a, fn) => m.querySelectorAll(`[data-${a}]`).forEach(el => el.onclick = ev => { ev.stopPropagation(); fn(el.getAttribute('data-' + a)); });
+  on('dfst', v => set('stack', +v)); on('dfbk', () => set('back', !D.back)); on('dfpos', v => { S.dfsAll = false; set('pos', v); });
+  on('dfu', v => dfsMark(v.slice(v.indexOf('|') + 1), v.split('|')[0])); on('dfk', v => dfsMark(v.slice(v.indexOf('|') + 1), v.split('|')[0])); on('dfp', dfsPlayerPanel);
+  m.querySelectorAll('svg [data-tip]').forEach(el => el.onmouseenter = () => { el.closest('.dcard').querySelector('.dtip').textContent = el.dataset.tip; });
 }
 
 /* ---------- record tab ---------- */
@@ -3580,7 +4175,7 @@ function syncRoute(){
   render();
 }
 window.addEventListener('hashchange', syncRoute);
-$('bRefresh').onclick = () => { S.rec = null; load(); };
+$('bRefresh').onclick = () => { S.rec = null; if (S.dfsErr) { S.dfsErr = null; _dfsP = null; } load(); };
 $('bBet').onclick = openBetMaker;
 $('minev').oninput = e => { S.minev = +e.target.value; render(); };
 $('anchor').oninput = e => { S.anchor = +e.target.value; render(); };
@@ -3766,6 +4361,16 @@ $('bGuide').onclick = () => showModal(`<h2>How this works</h2>
      parlay price; allowing same-game legs makes it an estimate, since DK reprices those.</p>
   <p>The ticket shows the model's chance of hitting next to the market's. Edges multiply across legs, and so do the
      model's errors — the long end of the slider is a lottery ticket and will miss almost every time.</p>
+
+  <h4>DFS</h4>
+  <p>Turns the same game and usage projections into DraftKings points. Touchdowns come from each team's expected points, then go to
+     players by <b>where</b> they get the ball: a carry at the 2 counts for far more than one at midfield. Pull odds first when you can:
+     on the plays this app logged, posted lines landed closer than the model in every market, so a player with a DK line has his yards and catches set mostly by it.</p>
+  <p>The optimizer compares whole lineups rather than filling one spot at a time, so it finds the true best score under the cap.
+     The slider moves from each player's <b>floor</b> (beaten about 4 times in 5) to his <b>ceiling</b> (reached about 1 time in 7).
+     Every lineup differs from the others by at least two players, and never uses the defense facing its own QB.</p>
+  <p>On weeks 4–15 of 2026, using only what was known before each game, projections beat a player's season average for
+     QB, RB, WR, TE and DST. Kickers are close to a coin flip. Single games are still noisy: the typical miss is about 6 points for a QB, RB or WR.</p>
 
   <h4>Weather</h4>
   <p>The weather line and slate chips shade from blue (wind has no effect) to red (high-wind alert), driven by how much the

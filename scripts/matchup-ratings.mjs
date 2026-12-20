@@ -40,15 +40,15 @@ const COLS = ['season_type', 'game_id', 'week', 'posteam', 'defteam', 'down', 'y
 
 /** Lean CSV parse: only the columns we need. The full file has ~370 columns and
     grows past 100 MB by December, so objects for every field would be wasteful. */
-export function parsePbp(text) {
+export function parsePbp(text, cols = COLS) {
   const out = [];
   let idx = null, row = [], field = '', q = false, col = 0;
   const want = new Map();                       // column index -> name
   const endRow = () => {
     if (!idx) {                                 // header
       idx = row;
-      row.forEach((h, i) => { if (COLS.includes(h)) want.set(i, h); });
-      const missing = COLS.filter(c => !row.includes(c));
+      row.forEach((h, i) => { if (cols.includes(h)) want.set(i, h); });
+      const missing = cols.filter(c => !row.includes(c));
       if (missing.length) throw new Error('play-by-play is missing columns: ' + missing.join(', '));
     } else if (row.length > 1) {
       const o = {};
