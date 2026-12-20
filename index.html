@@ -536,7 +536,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.31</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.32</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -2836,7 +2836,7 @@ function dfsClassic(pool, o){
     for (const e of E) {
       if (e.ub <= best + 1e-3 || nodes > 3e6) break;
       const x = ctx[e.c], cur = [x.qb, ...e.pick];
-      const fits = () => lineups.every(l => dfsShared(cur, l) <= 9 - o.diff);
+      const fits = () => lineups.every(l => dfsShared(cur, l) <= 9 - o.diff) && (o.prior || []).every(l => dfsShared(cur, l) <= 9 - o.diff);
       const stage = [[x.sh.rb, x.sh.tr, x.R1[e.w][e.t]], [x.sh.wr, x.sh.tw, x.R2[e.t]], [x.sh.te, x.sh.tt, x.td[0][1]], [x.ds, x.td, null]];
       const cnt = [e.r, e.w, e.t, 1];
       const go = (st, i, left, v, s) => {
@@ -2871,7 +2871,7 @@ function dfsClassic(pool, o){
 
 function dfsShowdown(pool, o){
   const need = pool.filter(p => p.lock || p.cpt).length, mustC = pool.find(p => p.cpt), lineups = [];
-  const caps = pool.filter(p => p.csal && (!mustC || p === mustC));
+  const caps = pool.filter(p => p.csal && (!mustC || p === mustC) && !(o.noCpt && o.noCpt.has(p) && p !== mustC));
   const all = pool.slice().sort((a, b) => b.val - a.val);
   const C = caps.map(c => { const list = all.filter(p => p !== c), t = dfsTables(list, 5), L = c.lock || c.cpt ? DFS_LOCK : 0;
     return { c, list, t, v:(c.cval !== undefined ? c.cval : (c.val - L)*1.5) + L }; })      // cval: the captain's own value (v2.29)
@@ -2882,7 +2882,8 @@ function dfsShowdown(pool, o){
     for (const x of C) {
       if (x.ub <= best + 1e-3) break;
       const cur = [x.c];
-      const fits = () => lineups.every(l => dfsShared(cur, l) <= 6 - o.diff);
+      const fits = () => lineups.every(l => dfsShared(cur, l) <= 6 - o.diff)
+        && (o.prior || []).every(l => l[0] !== cur[0] || dfsShared(cur, l) <= 4);              // vs earlier lineups: new Captain, or 2+ new players
       const legal = () => new Set(cur.map(p => p.team)).size === 2 && cur.filter(p => p.lock || p.cpt).length === need
         && (!o.stack || cur.some(q => q.pos === 'QB' && cur.filter(p => p.team === q.team && (p.pos === 'WR' || p.pos === 'TE')).length >= o.stack))
         && !(cur[0].pos === 'DST' && cur.some(p => p.pos === 'QB' && p.team === cur[0].opp));   // no captain defense against your own QB
@@ -3266,38 +3267,92 @@ function dfsDownload(name, text){
 }
 
 let _dfsB = null;
-function dfsRun(){
+/** Generate: lineup 1 is the model's best. Each later lineup is built for its own game script (and a small shake to
+    every player), must differ from the ones before it, and skips anyone who has hit the exposure cap. Variance sets
+    how far the scripts and shakes go and how tight the caps are. */
+async function dfsRun(){
   const b = _dfsB; if (!b || !b.players.length) return;
-  const btn = $('dfsGo'); if (btn) { btn.disabled = true; btn.textContent = 'Comparing lineups…'; }
-  setTimeout(() => {
-    const D = S.dfs, show = S.dfsFile.type === 'showdown', w = dfsOwnW(), pen = DFS_PEN[show ? 'showdown' : 'classic'];
-    // ownership comes off each player's value toward the tournament end; in Showdown his boom chance is added back
-    const pool = b.players.filter(p => !D.cut.includes(p.id)).map(p => { const cpt = show && D.cpt === p.id, lock = D.lock.includes(p.id) || cpt;
-      const boom = show ? w*DFS_BOOM*(p.boom || 0) : 0, base = dfsVal(p);
-      return { ref:p, pos:p.pos, team:p.team, opp:p.opp, gid:p.g.game_id, sal:Math.round(p.sal/100), csal:Math.round(p.csal/100), lock, cpt,
-               val:base - w*pen*p.own + boom + (lock ? DFS_LOCK : 0), cval:show ? 1.5*(base + boom) - w*pen*3*p.cown : undefined }; });
-    const stack = show && D.gpp >= 80 ? Math.max(1, D.stack) : D.stack;
-    let res;
-    if (show) {
-      // 40 good candidates, then each is scored on the same 5,000 simulated games, so stacks that boom together rise
-      const cand = dfsShowdown(pool, { n:40, diff:1, stack, back:D.back, nodes:1.5e7 }), q = 0.45 + 0.45*D.gpp/100;
-      const sc = cand.map(l => { const tot = new Float32Array(DFS_SIM.n);
-        for (const [slot, x] of l) { const s = x.ref.sim, k = slot === 'CPT' ? 1.5 : 1; if (s) for (let i = 0; i < s.length; i++) tot[i] += k*s[i]; }
-        const own = l.reduce((a, [slot, x]) => a + (slot === 'CPT' ? 3*x.ref.cown : x.ref.own), 0);
-        return { l, q:dfsQuant(tot, q), own, score:dfsQuant(tot, q) - w*pen*own }; }).sort((a, c) => c.score - a.score);
-      const ids = x => x.l.map(([, y]) => y.ref.id);
-      res = [];
-      for (const x of sc) { if (res.length >= 5) break;
-        if (res.every(y => y.l[0][1] !== x.l[0][1] || ids(y).filter(i => ids(x).includes(i)).length <= 4)) res.push(x); }   // a new Captain, or 2+ new players
-      res = res.map(x => x.l);
-    } else res = dfsClassic(pool, { n:5, diff:2, stack, back:D.back });
-    S.dfsLineups = { wk:S.week, gpp:D.gpp, stack:D.stack, back:D.back, list:res.map(l => l.map(([slot, x]) => ({ slot, id:x.ref.id }))) };
-    dfsSnap(b);
-    render();
-    const el = $('dfsOut'); if (el) window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight, behavior:'smooth' });
-  }, 30);
+  const btn = $('dfsGo'), say = t => { if (btn) { btn.disabled = true; btn.textContent = t; } }, tick = () => new Promise(r => setTimeout(r, 0));
+  say('Comparing lineups…'); await new Promise(r => setTimeout(r, 30));
+  const D = S.dfs, show = S.dfsFile.type === 'showdown', w = dfsOwnW(), pen = DFS_PEN[show ? 'showdown' : 'classic'];
+  const N = [5, 10, 20].includes(D.n) ? D.n : 5, v = clamp((D.vari === undefined ? 30 : D.vari)/100, 0, 1);
+  S.dfsSeed = (S.dfsSeed || 0) + 1;
+  const R = dfsRng(dfsHash(dfsSlateKey(S.dfsFile) + '|' + S.dfsSeed));
+  // ownership comes off each player's value toward the tournament end; in Showdown his boom chance is added back
+  const pool = b.players.filter(p => !D.cut.includes(p.id)).map(p => { const cpt = show && D.cpt === p.id, lock = D.lock.includes(p.id) || cpt;
+    const boom = show ? w*DFS_BOOM*(p.boom || 0) : 0, base = dfsVal(p);
+    return { ref:p, pos:p.pos, team:p.team, opp:p.opp, gid:p.g.game_id, sal:Math.round(p.sal/100), csal:Math.round(p.csal/100), lock, cpt,
+             val:base - w*pen*p.own + boom + (lock ? DFS_LOCK : 0), cval:show ? 1.5*(base + boom) - w*pen*3*p.cown : undefined }; });
+  pool.forEach(x => { x.v0 = x.val; x.c0 = x.cval; });
+  const stack = show && D.gpp >= 80 ? Math.max(1, D.stack) : D.stack, q = 0.45 + 0.45*D.gpp/100;
+  let cap = Math.max(1, Math.ceil((1 - 0.6*v)*N)), ccap = Math.max(1, Math.ceil((0.5 - 0.25*v)*N));
+  const NS = DFS_SIM.n, cnt = new Map(), ccnt = new Map(), chosen = [], out = []; let relaxed = false;
+  // each team's offensive points in every simulated game, to find runs that share a script
+  let tt = null;
+  if (show) tt = [b.games[0].away, b.games[0].home].map(t => { const a = new Float32Array(NS);
+    for (const p of b.players) if (p.team === t && p.sim && !/DST|K/.test(p.pos)) for (let i = 0; i < NS; i++) a[i] += p.sim[i]; return a; });
+  for (let k = 0; k < N; k++) {
+    if (k) { say(`Building lineup ${k + 1} of ${N}…`); await tick(); }
+    for (const x of pool) { x.val = x.v0; x.cval = x.c0; }
+    let runs = null;
+    if (k && v > 0) {
+      if (show) {
+        const a = Math.floor(R.u()*NS), sd = tt.map(t => { let m = 0, s2 = 0; for (let i = 0; i < NS; i++) { m += t[i]; s2 += t[i]*t[i]; } m /= NS; return Math.sqrt(Math.max(1e-6, s2/NS - m*m)); });
+        const d = new Float32Array(NS); for (let i = 0; i < NS; i++) d[i] = ((tt[0][i] - tt[0][a])/sd[0])**2 + ((tt[1][i] - tt[1][a])/sd[1])**2;
+        runs = Array.from({ length:NS }, (_, i) => i).sort((x, y) => d[x] - d[y]).slice(0, Math.round(NS*(1 - 0.85*v)));
+        for (const x of pool) { const s = x.ref.sim; if (!s) continue; let m = 0; for (const i of runs) m += s[i]; m /= runs.length;
+          const sh = (m - x.ref.pts)*v + R.n()*v*0.25*(x.ref.ceil - x.ref.floor)/2; x.val += sh; if (x.cval !== undefined) x.cval += 1.5*sh; }
+      } else {
+        const gm = new Map(); for (const g of b.games) { const gz = R.n()*0.18*v; gm.set(g.away, Math.exp(gz + R.n()*0.3*v)); gm.set(g.home, Math.exp(gz + R.n()*0.3*v)); }
+        for (const x of pool) { const p = x.ref, m = p.pos === 'DST' ? 2 - (gm.get(p.opp) || 1) : (gm.get(p.team) || 1);
+          x.val += p.pts*(m - 1) + R.n()*v*0.25*(p.ceil - p.floor)/2; }
+      }
+    }
+    let got = null;
+    for (let tries = 0; !got && tries < 4; tries++) {
+      if (tries) { const st = Math.max(1, Math.round(N*0.1)); cap += st; ccap += st; relaxed = true; }              // a single game runs out of players fast: loosen the caps rather than stop
+      const free = pool.filter(x => x.lock || (cnt.get(x) || 0) < cap);
+      if (show) {
+        const noCpt = new Set(pool.filter(x => !x.cpt && (ccnt.get(x) || 0) >= ccap));
+        const cand = dfsShowdown(free, { n:k ? 8 : 40, diff:1, stack, back:D.back, nodes:k ? 1.5e6 : 1.5e7, prior:chosen, noCpt });
+        const idx = runs || null, M = idx ? idx.length : NS;
+        // each candidate is scored on the same simulated games (this lineup's script), so stacks that boom together rise
+        const sc = cand.map(l => { const tot = new Float32Array(M);
+          for (const [slot, x] of l) { const s = x.ref.sim, kk = slot === 'CPT' ? 1.5 : 1; if (s) for (let i = 0; i < M; i++) tot[i] += kk*s[idx ? idx[i] : i]; }
+          const own = l.reduce((a, [slot, x]) => a + (slot === 'CPT' ? 3*x.ref.cown : x.ref.own), 0);
+          return { l, score:dfsQuant(tot, q) - w*pen*own }; }).sort((a, c) => c.score - a.score);
+        got = sc.length ? sc[0].l : null;
+      } else got = dfsClassic(free, { n:1, diff:2, stack, back:D.back, prior:chosen })[0] || null;
+    }
+    if (!got) break;
+    chosen.push(got.map(([, x]) => x)); out.push(got);
+    for (const [slot, x] of got) { cnt.set(x, (cnt.get(x) || 0) + 1); if (slot === 'CPT') ccnt.set(x, (ccnt.get(x) || 0) + 1); }
+  }
+  S.dfsLineups = { wk:S.week, gpp:D.gpp, stack:D.stack, back:D.back, n:N, vari:D.vari, list:out.map(l => l.map(([slot, x]) => ({ slot, id:x.ref.id }))), relaxed };
+  S.dfsAllL = false;
+  dfsSnap(b);
+  render();
+  const el = $('dfsOut'); if (el) window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight, behavior:'smooth' });
+}
+function dfsVNote(v, show, n){
+  const x = clamp(v/100, 0, 1), cap = Math.min(100, Math.round(Math.max(1, Math.ceil((1 - 0.6*x)*n))/n*100)), cc = Math.round(Math.max(1, Math.ceil((0.5 - 0.25*x)*n))/n*100);
+  return `Lineup 1 is the model's best. ${v ? `The rest are each built for a different ${show ? 'simulated game' : 'set of game scores'} with a ${x < 0.34 ? 'small' : x < 0.67 ? 'medium' : 'big'} shake to every player.` : 'The rest are the next best, no shake.'}`
+    + ` No player in more than ${cap}% of lineups${show ? `, no Captain in more than ${cc}%` : ''}.`;
 }
 
+function dfsExpoHtml(L){
+  const show = S.dfsFile.type === 'showdown', by = new Map(_dfsB.players.map(p => [p.id, p])), n = L.list.length, m = new Map();
+  for (const l of L.list) for (const x of l) { const e = m.get(x.id) || { c:0, f:0 }; if (x.slot === 'CPT') e.c++; else e.f++; m.set(x.id, e); }
+  const rows = [...m.entries()].map(([id, e]) => ({ p:by.get(id), c:e.c/n, f:e.f/n })).filter(r => r.p).map(r => ({ ...r, t:r.c + r.f, fld:r.p.own + (show ? r.p.cown : 0) }))
+    .sort((a, c) => c.t - a.t);
+  const row = r => { const d = (r.t - r.fld)*100;
+    return `<tr data-dfp="${esc(r.p.id)}" style="cursor:pointer"><td>${esc(r.p.name)}<small style="display:block;color:var(--t3)">${r.p.pos} · ${money(r.p.sal)}</small></td>
+      <td><b>${Math.round(r.t*100)}%</b>${show && r.c ? `<small style="display:block;color:var(--t3)">CPT ${Math.round(r.c*100)}%</small>` : ''}</td><td>${pct0(r.fld)}</td>
+      <td style="color:${Math.abs(d) < 5 ? 'var(--t3)' : d > 0 ? 'var(--g)' : '#64d2ff'}">${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d))}</td></tr>`; };
+  return `<details class="gx" style="margin-top:12px" ${S.dfsExpoOpen ? 'open' : ''} id="dfsExpo"><summary>Exposure across ${n} lineups<span class="sm">${rows.length} players used</span><span class="cv">›</span></summary><div class="gxb">
+    <p class="note" style="margin-top:0">Your share of lineups vs the field's projected ownership${show ? ' (Captain + FLEX)' : ''}. Orange = you're heavier than the field, blue = lighter.</p>
+    <table class="dfs-ot"><tr><th>Player</th><th>Your lineups</th><th>Field</th><th>vs field</th></tr>${rows.map(row).join('')}</table></div></details>`;
+}
 function dfsGNote(v, show){
   if (v <= 20) return 'Ownership ignored. Lineups lean on safe floors.';
   const w = Math.round(clamp((v - 20)/80, 0, 1)*100);
@@ -3603,7 +3658,8 @@ function renderDfs(){
     return;
   }
   const L = S.dfsLineups && S.dfsLineups.wk === S.week ? S.dfsLineups : null, used = new Set(L && L.list[0] ? L.list[0].map(x => x.id) : []);
-  const stale = L && (L.gpp !== D.gpp || L.stack !== D.stack || L.back !== D.back);
+  const stale = L && (L.gpp !== D.gpp || L.stack !== D.stack || L.back !== D.back || (L.n || 5) !== (D.n || 5) || (L.vari === undefined ? 30 : L.vari) !== (D.vari === undefined ? 30 : D.vari));
+  const NL = [5, 10, 20].includes(D.n) ? D.n : 5, VA = D.vari === undefined ? 30 : D.vari;
   const tags = [...D.lock.map(id => ['lock', id]), ...(D.cpt ? [['cpt', D.cpt]] : []), ...D.cut.map(id => ['cut', id])]
     .map(([k, id]) => [k, id, b.players.find(p => p.id === id)]).filter(x => x[2]);
   const key = { pts:p => -p.pts, value:p => -p.value, ceil:p => -p.ceil, floor:p => -p.floor, sal:p => -p.sal, own:p => -p.own, lev:p => -dfsLev(p), boom:p => -(p.boom || 0) }[D.sort] || (p => -p.pts);
@@ -3616,9 +3672,15 @@ function renderDfs(){
         <div class="note" id="dfsGn" style="margin-top:-6px">${dfsGNote(D.gpp, show)}</div>
         <div class="dfs-ln"><span class="l">QB stack</span>${chip(D.stack === 0, 'data-dfst="0"', 'None')}${chip(D.stack === 1, 'data-dfst="1"', '+1 receiver')}${chip(D.stack === 2, 'data-dfst="2"', '+2')}${show ? '' : chip(D.back, 'data-dfbk="1"', '+ opponent')}</div>
         ${tags.length ? `<div class="dfs-ln"><span class="l">Your picks</span>${tags.map(([k, id, p]) => `<button class="fchip ${k === 'cut' ? 'cutc' : 'on'}" data-dfu="${k}|${esc(id)}">${k === 'cut' ? 'No ' : k === 'cpt' ? 'CPT ' : ''}${esc(p.name)} ×</button>`).join('')}</div>` : ''}
-        <button class="btn pull dfs-go" id="dfsGo">${L ? (stale ? 'Generate again with new settings' : 'Generate again') : 'Generate 5 lineups'}</button></div></div>
-    <div id="dfsOut" >${L ? (L.list.length ? `<div class="sechead">${L.list.length} lineups, best first</div><div class="dgrid">${L.list.map(dfsLineupHtml).join('')}</div>`
-        + (L.list.length < 5 ? `<div class="note" style="margin-top:10px">Only ${L.list.length} fit your settings.</div>` : '')
+        <div class="dfs-ln"><span class="l">Lineups</span>${[5, 10, 20].map(n => chip(NL === n, `data-dfn="${n}"`, n)).join('')}</div>
+        <div class="dfs-sl"><div class="dfs-lb"><span>Tight</span><b id="dfsVd">Variance ${VA}</b><span>Wide</span></div><input type="range" id="dfsV" min="0" max="100" step="5" value="${VA}" aria-label="Variance across lineups"></div>
+        <div class="note" id="dfsVn" style="margin-top:-6px">${dfsVNote(VA, show, NL)}</div>
+        <button class="btn pull dfs-go" id="dfsGo">${L ? (stale ? 'Generate again with new settings' : 'Generate a new set') : `Generate ${NL} lineups`}</button></div></div>
+    <div id="dfsOut" >${L ? (L.list.length ? `<div class="sechead">${L.list.length} lineups, best first</div><div class="dgrid">${(S.dfsAllL ? L.list : L.list.slice(0, 5)).map(dfsLineupHtml).join('')}</div>`
+        + (L.list.length > 5 && !S.dfsAllL ? `<button class="btn" id="dfsAllL" style="width:100%;margin-top:10px">Show all ${L.list.length} lineups</button>` : '')
+        + (L.list.length < (L.n || 5) ? `<div class="note" style="margin-top:10px">Only ${L.list.length} fit your settings. Loosen locks, the stack, or lower the variance (caps).</div>` : '')
+        + (L.relaxed ? `<div class="note" style="margin-top:10px">The exposure caps were loosened a little to fit ${L.list.length} lineups from this player pool.</div>` : '')
+        + (L.list.length > 1 ? dfsExpoHtml(L) : '')
       : `<div class="empty"><b>No lineup fits those settings.</b><br>Remove a lock or loosen the stack. A defense can't be paired against your own QB.</div>`) : ''}</div>
     ${dfsExportHtml()}
     <div class="sechead">Pick your own</div>${dfsCharts(b, used)}<div style="height:14px"></div>${dfsMineHtml()}
@@ -3645,10 +3707,13 @@ function renderDfs(){
   const set = (k, v) => { D[k] = v; saveDfs(); render(); };
   $('dfsG').oninput = e => { D.gpp = +e.target.value; $('dfsMd').textContent = dfsMode(D.gpp); $('dfsGn').textContent = dfsGNote(D.gpp, show); }; $('dfsG').onchange = () => { saveDfs(); render(); };
   $('dfsS').onchange = e => set('sort', e.target.value); $('dfsGo').onclick = dfsRun;
+  $('dfsV').oninput = e => { D.vari = +e.target.value; $('dfsVd').textContent = 'Variance ' + D.vari; $('dfsVn').textContent = dfsVNote(D.vari, show, NL); }; $('dfsV').onchange = () => { saveDfs(); render(); };
+  if ($('dfsAllL')) $('dfsAllL').onclick = () => { S.dfsAllL = true; render(); };
+  if ($('dfsExpo')) $('dfsExpo').ontoggle = e => { S.dfsExpoOpen = e.target.open; };
   if ($('dfsMore')) $('dfsMore').onclick = () => { S.dfsAll = true; render(); };
   const on = (a, fn) => m.querySelectorAll(`[data-${a}]`).forEach(el => el.onclick = ev => { ev.stopPropagation(); fn(el.getAttribute('data-' + a)); });
   on('dfst', v => set('stack', +v)); on('dfbk', () => set('back', !D.back)); on('dfpos', v => { S.dfsAll = false; set('pos', v); });
-  on('dfch', v => set('chart', v)); on('dfts', v => set('tsort', v));
+  on('dfn', v => set('n', +v)); on('dfch', v => set('chart', v)); on('dfts', v => set('tsort', v));
   on('dfcp', v => { const mm = dfsMineCur(), Lm = mm.list[mm.act]; [Lm[0], Lm[+v]] = [Lm[+v], Lm[0]]; S.dfsMineMsg = null; saveMine(); render(); }); on('dfa', v => dfsAdd(v)); on('dfrm', v => { const mm = dfsMineCur(); mm.list[mm.act][+v] = null; S.dfsMineMsg = null; saveMine(); render(); });
   on('dfml', v => { const mm = dfsMineCur(), blank = DFS_SLOTS[f.type].map(() => null);
     if (v === 'new') { mm.list.push(blank); mm.act = mm.list.length - 1; } else if (v === 'clear') mm.list[mm.act] = blank;
