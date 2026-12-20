@@ -513,19 +513,29 @@ textarea{color:var(--t)}
 .dfs-q{font-size:14px;line-height:1.45;padding:9px 12px;border-radius:var(--r1);background:var(--yd);margin-bottom:10px}
 .dfs-f{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .dfs-t{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--r2);padding:2px 14px}
-.dfs-r{display:grid;grid-template-columns:minmax(0,1fr) 52px 52px 56px 40px 40px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(58,58,60,.5);cursor:pointer;font-size:15.5px}
+.dfs-r{display:grid;grid-template-columns:minmax(0,1fr) 56px 56px 56px 40px 40px 40px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(58,58,60,.5);cursor:pointer;font-size:15.5px}
 .dfs-ot{width:100%;border-collapse:collapse;font-size:14px}.dfs-ot th,.dfs-ot td{text-align:left;padding:6px 4px;border-bottom:1px solid rgba(58,58,60,.5)}.dfs-ot th{color:var(--t3);font-weight:500}.dfs-ot td:not(:first-child),.dfs-ot th:not(:first-child){text-align:right}
+.dfs-r .vm{display:none}.dfs-r.hd{cursor:default;padding:8px 0 6px;font-size:12.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.04em}
+.dfs-r.hd small{text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px}.dfs-r.hd .hk{text-align:center}
+.dfs-r .ic.add{color:var(--g);font-size:19px;font-weight:600}.dfs-r .ic.add.on{background:var(--gd);border-color:var(--g)}
+.dfs-ex{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}.dfs-ex .note{flex:1;min-width:220px}
+.dfl-r.empty-slot{cursor:default}.dfl-r.empty-slot .nm small{font-style:italic}.dfl-r .sa small{display:block;font-size:12.5px;color:var(--t3)}
+.dfs-tb{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 46px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid rgba(58,58,60,.5);cursor:pointer;font-size:15px}
+.dfs-tb small{display:block;font-size:13px;color:var(--t3)}.dfs-tb small.in{display:inline;color:var(--g);font-weight:600}
+.dfs-tb .bar{position:relative;height:22px;background:var(--bg3);border-radius:6px;overflow:hidden}.dfs-tb .bar i{position:absolute;inset:0 auto 0 0;background:rgba(255,159,10,.55);border-radius:6px}
+.dfs-tb .bar span{position:relative;font-size:13px;font-weight:700;padding-left:8px;line-height:22px}.dfs-tb .o{text-align:right;color:var(--t2);font-size:14px}
+.dfs-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:40;background:#2c2c2e;color:var(--t1);border:1px solid var(--g);border-radius:999px;padding:10px 16px;font-size:14.5px;box-shadow:0 6px 24px rgba(0,0,0,.6);cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
 .dfs-r:last-child{border-bottom:none}.dfs-r .x{text-align:right}.dfs-r.cut .n,.dfs-r.cut .x{opacity:.4}
 .dfs-r .ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--b1);background:var(--bg3);color:var(--t3);font-size:15px;cursor:pointer;padding:0}
 .dfs-r .ic.on{background:var(--gd);border-color:var(--g);color:var(--g)}.dfs-r .ic.bad.on{background:var(--rd);border-color:var(--r);color:var(--r)}
-@media(max-width:600px){.dfs-r{grid-template-columns:minmax(0,1fr) 40px 48px 46px 34px 34px;gap:4px}.dfs-r .ic{width:34px;height:38px}.dfs-t{padding:2px 10px}}
+@media(max-width:600px){.dfs-r{grid-template-columns:minmax(0,1fr) 46px 44px 30px 30px 30px;gap:4px}.dfs-r .v{display:none}.dfs-r .vm{display:inline}.dfs-r .ic{width:30px;height:38px}.dfs-r.hd .hk{font-size:11px}.dfs-t{padding:2px 10px}}
 </style>
 </head>
 <body>
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.29</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.30</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -2933,7 +2943,8 @@ function parseDkCsv(text){
     if (gm && !date) date = `${gm[5]}-${gm[3].padStart(2, '0')}-${gm[4].padStart(2, '0')}`;
     const k = `${name}|${team}|${pos}`, p = by.get(k) || { name, team, pos:pos === 'FB' ? 'RB' : pos, sal:0, csal:0, avg:parseFloat(at(r, 'avgpointspergame')) || 0,
                                                           game:gm ? dkTeam(gm[1]) + '@' + dkTeam(gm[2]) : '' };
-    if (slot === 'CPT') { p.csal = sal; show = true; } else p.sal = sal;
+    const did = at(r, 'id') || (at(r, 'name + id').match(/\((\d+)\)\s*$/) || [])[1] || '';    // DraftKings' player ID, for lineup uploads
+    if (slot === 'CPT') { p.csal = sal; p.cid = did; show = true; } else { p.sal = sal; p.fid = did; }
     by.set(k, p);
   }
   const players = [...by.values()].filter(p => p.sal);
@@ -2987,7 +2998,7 @@ function dfsBoard(){
     if (c.pos === 'K') { const k = (m.ks || []).find(k => normName(k.n) === normName(c.name)); if (k) ({ avg, l5, gp } = k); }
     const name = c.pos === 'DST' ? c.team + ' DST' : c.name, inj = c.pos === 'K' ? availability(c.name, c.team) : null;
     if (inj && !inj.active && inj.why !== 'no longer on the roster') { out.push({ ...c, why:inj.why }); continue; }
-    const p = { ...m, name, dk:c.name, pos:c.pos, sal:c.sal, csal:c.csal, avg, l5, gp, id:dfsId(c),
+    const p = { ...m, name, dk:c.name, pos:c.pos, sal:c.sal, csal:c.csal, fid:c.fid, cid:c.cid, avg, l5, gp, id:dfsId(c),
                 q:!!(m.questionable || (inj && inj.questionable)), value:m.pts/(c.sal/1000) };
     if (p.pts > 0.3) players.push(p);
   }
@@ -3334,15 +3345,14 @@ function dfsChart(players, used){
     const bx = [right ? X(p.sal) - w - 8 : X(p.sal) + 8, Y(p.pts) - 8, w, 15];
     if (boxes.some(o => bx[0] < o[0] + o[2] && o[0] < bx[0] + bx[2] && bx[1] < o[1] + o[3] && o[1] < bx[1] + bx[3])) return '';
     boxes.push(bx); return `<text x="${right ? X(p.sal) - 8 : X(p.sal) + 8}" y="${Y(p.pts) + 4}" text-anchor="${right ? 'end' : 'start'}" font-size="12.5" fill="#f5f5f7">${esc(s)}</text>`; }).join('');
-  return `<div class="dcard" style="margin-top:14px"><h3>Points vs salary</h3><div class="sub">Above the dashed line = more points than the price usually buys.</div>
-    <svg width="${W}" height="${H}" role="img" aria-label="Projected points against salary">
+  return `<svg width="${W}" height="${H}" role="img" aria-label="Projected points against salary">
     ${nTicks(0, y1, 5).map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c2c2e"/><text x="${l - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#98989f">${v}</text>`).join('')}
     ${nTicks(x0, x1, W < 500 ? 4 : 7).map(v => `<text x="${X(v)}" y="${H - 12}" text-anchor="middle" font-size="12" fill="#98989f">$${R(v/1000, 1)}k</text>`).join('')}
     <line x1="${X(x0)}" y1="${Y(Math.max(0, fit(x0)))}" x2="${X(x1)}" y2="${Y(Math.min(y1, fit(x1)))}" stroke="#98989f" stroke-dasharray="5 5"/>
     ${P.map(p => { const u = used.has(p.id); return `<circle cx="${X(p.sal)}" cy="${Y(p.pts)}" r="${u ? 6 : 4}" fill="${u ? '#ff9f0a' : DIM_C}" fill-opacity="${u ? 1 : .5}" stroke="#1c1c1e" stroke-width="1.5"/>`; }).join('')}
     ${lab}${P.map(p => { const tip = `${p.name} · ${money(p.sal)} · ${f1(p.pts)} pts · ${f1(p.value)} per $1k`.replace(/"/g, '&quot;');
       return `<circle class="hit" cx="${X(p.sal)}" cy="${Y(p.pts)}" r="12" fill="transparent" data-dfp="${esc(p.id)}" data-tip="${tip}"><title>${tip}</title></circle>`; }).join('')}</svg>
-    <div class="dtip"></div><div class="dleg"><span><i style="color:#ff9f0a">●</i>in Lineup 1</span><span><i style="color:${DIM_C}">●</i>everyone else</span></div></div>`;
+    <div class="dtip"></div><div class="dleg"><span><i style="color:#ff9f0a">●</i>in Lineup 1</span><span><i style="color:${DIM_C}">●</i>everyone else</span></div>`;
 }
 
 /** Where the numbers stand right now: stats, injury reports, odds, and whether inactives are out. */
@@ -3369,7 +3379,7 @@ function dfsPlayerPanel(id){
       + row('Rush yards' + from('rush yds'), p.ry, p.ry*.1) + row('Rush TDs', p.rtd, p.rtd*6) + row('Catches' + from('catches'), p.rec, p.rec)
       + row('Receiving yards' + from('rec yds'), p.cy, p.cy*.1) + row('Receiving TDs', p.ctd, p.ctd*6)
     : p.pos === 'DST' ? row('Sacks', p.sk, p.sk) + row('Interceptions', p.int, p.int*2) + row('Points allowed', p.allow, dfsTierPts(p.allow)) : '';
-  const D = S.dfs, on = k => D[k].includes(p.id), show = S.dfsFile.type === 'showdown';
+  const D = S.dfs, on = k => D[k].includes(p.id), show = S.dfsFile.type === 'showdown', mi = dfsMineCur().list[dfsMineCur().act].indexOf(p.id);
   showModal(`<h2>${esc(p.name)}</h2><p>${p.pos} · ${p.team} ${p.team === p.g.home ? 'vs' : '@'} ${p.opp} · ${money(p.sal)}${p.q ? ' · <b style="color:var(--y)">Questionable</b>' : ''}</p>
     <div class="dsum" style="margin-top:12px"><div class="t"><div class="v">${f1(p.pts)}</div><div class="l">projected</div></div>
       <div class="t"><div class="v">${R(p.floor, 0)}–${R(p.ceil, 0)}</div><div class="l">floor to ceiling</div></div>
@@ -3385,14 +3395,151 @@ function dfsPlayerPanel(id){
     ${p.l5 && p.l5.length ? `<p>Actual DK points: <b>${p.avg}</b> a game. Last ${p.l5.length}: ${p.l5.join(', ')}.</p>` : ''}
     <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn ${on('lock') ? 'on' : ''}" data-dfm="lock">${on('lock') ? '✓ Locked in' : 'Lock in'}</button>
       ${show && p.csal ? `<button class="btn ${D.cpt === p.id ? 'on' : ''}" data-dfm="cpt">${D.cpt === p.id ? '✓ Captain' : 'Make Captain'}</button>` : ''}
-      <button class="btn ${on('cut') ? 'on' : ''}" data-dfm="cut">${on('cut') ? '✕ Excluded' : 'Exclude'}</button><button class="btn" onclick="closeModal()">Close</button></div>`);
-  $('mpanel').querySelectorAll('[data-dfm]').forEach(el => el.onclick = () => { dfsMark(p.id, el.dataset.dfm); dfsPlayerPanel(id); });
+      <button class="btn ${on('cut') ? 'on' : ''}" data-dfm="cut">${on('cut') ? '✕ Excluded' : 'Exclude'}</button><button class="btn" onclick="closeModal()">Close</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn ${mi >= 0 ? 'on' : 'pull'}" data-dfm="add">${mi >= 0 ? '✓ In My lineup ' + (dfsMineCur().act + 1) + ' (remove)' : '+ Add to My lineup ' + (dfsMineCur().act + 1)}</button>
+      ${show && p.csal ? `<button class="btn ${mi === 0 ? 'on' : ''}" data-dfm="addc">${mi === 0 ? '✓ My Captain' : '+ As my Captain'}</button>` : ''}</div>`);
+  $('mpanel').querySelectorAll('[data-dfm]').forEach(el => el.onclick = () => { const k = el.dataset.dfm;
+    if (k === 'add' || k === 'addc') dfsAdd(p.id, k === 'addc'); else dfsMark(p.id, k); dfsPlayerPanel(id); });
 }
 function dfsMark(id, k){
   const D = S.dfs, has = k === 'cpt' ? D.cpt === id : D[k].includes(id);
   D.lock = D.lock.filter(x => x !== id); D.cut = D.cut.filter(x => x !== id); if (D.cpt === id) D.cpt = null;
   if (!has) { if (k === 'cpt') D.cpt = id; else D[k].push(id); }
   saveDfs(); render();
+}
+
+/* ---------- value charts (v2.30) ---------- */
+/** One scatter: P = [{p, x, y, hl}]. hl dots are orange and get name labels (best first, never overlapping). */
+function dfsScatter(P, o){
+  if (P.length < 4) return '<p class="note">Not enough players to chart.</p>';
+  const W = dashWidth(true), H = 330, l = 40, b = 40, t = 14, r = 12;
+  const x1 = o.x1 || Math.max(...P.map(d => d.x))*1.1 || 1, y1 = o.y1 || Math.max(...P.map(d => d.y))*1.1 || 1, y0 = o.y0 || 0;
+  const X = v => l + v/x1*(W - l - r), Y = v => H - b - (v - y0)/(y1 - y0)*(H - t - b);
+  const sh = o.shade ? `<rect x="${X(o.shade[0])}" y="${Y(o.shade[3])}" width="${X(o.shade[1]) - X(o.shade[0])}" height="${Y(o.shade[2]) - Y(o.shade[3])}" fill="#ff9f0a" fill-opacity=".07"/>
+    <text x="${X(o.shade[0]) + 6}" y="${Y(o.shade[3]) + 16}" font-size="12.5" fill="#ff9f0a">${o.shadeLab}</text>` : '';
+  const boxes = [], lab = P.filter(d => d.hl).sort((a, c) => c.rank - a.rank).slice(0, 12).map(d => {
+    const s = d.p.pos === 'DST' ? d.p.name : lastName(d.p.name), w = s.length*7 + 4, right = X(d.x) + w + 10 > W - r;
+    const bx = [right ? X(d.x) - w - 8 : X(d.x) + 8, Y(d.y) - 8, w, 15];
+    if (boxes.some(q => bx[0] < q[0] + q[2] && q[0] < bx[0] + bx[2] && bx[1] < q[1] + q[3] && q[1] < bx[1] + bx[3])) return '';
+    boxes.push(bx); return `<text x="${right ? X(d.x) - 8 : X(d.x) + 8}" y="${Y(d.y) + 4}" text-anchor="${right ? 'end' : 'start'}" font-size="12.5" fill="#f5f5f7">${esc(s)}</text>`; }).join('');
+  const mine = new Set(dfsMineIds());
+  return `<svg width="${W}" height="${H}" role="img" aria-label="${esc(o.aria)}">${sh}
+    ${nTicks(y0, y1, 5).map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c2c2e"/><text x="${l - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#98989f">${o.yf(v)}</text>`).join('')}
+    ${nTicks(0, x1, W < 500 ? 4 : 7).map(v => `<text x="${X(v)}" y="${H - 20}" text-anchor="middle" font-size="12" fill="#98989f">${o.xf(v)}</text>`).join('')}
+    <text x="${W - r}" y="${H - 4}" text-anchor="end" font-size="12" fill="#98989f">${o.xl} →</text><text x="${l}" y="${t - 2}" font-size="12" fill="#98989f">↑ ${o.yl}</text>
+    ${(o.lines || []).join('')}
+    ${P.map(d => `<circle cx="${X(d.x)}" cy="${Y(d.y)}" r="${d.hl ? 5.5 : 4}" fill="${d.hl ? '#ff9f0a' : DIM_C}" fill-opacity="${d.hl ? 1 : .45}" stroke="${mine.has(d.p.id) ? '#f5f5f7' : '#1c1c1e'}" stroke-width="${mine.has(d.p.id) ? 2.5 : 1.5}"/>`).join('')}
+    ${lab}${P.map(d => { const tip = o.tip(d.p).replace(/"/g, '&quot;');
+      return `<circle class="hit" cx="${X(d.x)}" cy="${Y(d.y)}" r="12" fill="transparent" data-dfp="${esc(d.p.id)}" data-tip="${tip}"><title>${tip}</title></circle>`; }).join('')}</svg>
+    <div class="dtip"></div><div class="dleg"><span><i style="color:#ff9f0a">●</i>${o.hlLab}</span><span><i style="color:${DIM_C}">●</i>everyone else</span>${mine.size ? '<span><i style="color:#f5f5f7">○</i>in your lineup</span>' : ''}</div>`;
+}
+const dfsMed = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length/2)] : 0; };
+const DFS_CHARTS = [['ov', 'Value vs ownership'], ['bo', 'Boom vs ownership', 1], ['cp', 'Captains', 1], ['tier', 'Best by price'], ['ps', 'Points vs salary']];
+function dfsCharts(b, used){
+  const show = b.type === 'showdown', D = S.dfs, list = DFS_CHARTS.filter(c => show || !c[2]);
+  const k = list.some(c => c[0] === D.chart) ? D.chart : 'ov', P = b.players.filter(p => p.pts >= 3 && !D.cut.includes(p.id));
+  const pf = v => Math.round(v) + '%', tipB = p => `${p.name} · ${p.pos} · ${money(p.sal)} · ${f1(p.pts)} pts · ${f1(p.value)} per $1k · ${pct0(p.own)} owned`;
+  let sub = '', body = '';
+  if (k === 'ov') {
+    const mo = dfsMed(P.map(p => p.own*100)), mv = dfsMed(P.map(p => p.value)), X1 = Math.max(...P.map(p => p.own*100))*1.08, Y1 = Math.max(...P.map(p => p.value))*1.1;
+    const Y0 = Math.max(0, Math.floor(Math.min(...P.map(p => p.value))*0.85*5)/5);
+    const W = dashWidth(true), l = 40, r = 12, t = 14, bb = 40, H = 330, X = v => l + v/X1*(W - l - r), Y = v => H - bb - (v - Y0)/(Y1 - Y0)*(H - t - bb);
+    sub = `Top-left is the sweet spot: more points per $1k than most, owned less than most. Dashed lines are the slate's middle (${R(mo, 0)}% owned, ${f1(mv)} per $1k).`;
+    body = dfsScatter(P.map(p => ({ p, x:p.own*100, y:p.value, hl:p.own*100 < mo && p.value > mv, rank:p.value - p.own*2 })),
+      { x1:X1, y1:Y1, y0:Y0, xl:show ? 'FLEX ownership' : 'ownership', yl:'points per $1k', xf:pf, yf:v => f1(v), aria:'Value against ownership', hlLab:'sweet spot', tip:tipB,
+        shade:[0, mo, mv, Y1], shadeLab:'sweet spot',
+        lines:[`<line x1="${X(mo)}" x2="${X(mo)}" y1="${t}" y2="${H - bb}" stroke="#98989f" stroke-dasharray="4 4"/><line x1="${l}" x2="${W - r}" y1="${Y(mv)}" y2="${Y(mv)}" stroke="#98989f" stroke-dasharray="4 4"/>`] });
+  } else if (k === 'bo') {
+    const Q = P.filter(p => p.boom !== undefined), mx = Math.max(...Q.map(p => p.own))*100*1.08, my = Math.max(...Q.map(p => p.boom))*100*1.15, m = Math.min(mx, my);
+    const W = dashWidth(true), l = 40, r = 12, t = 14, bb = 40, H = 330, X = v => l + v/mx*(W - l - r), Y = v => H - bb - v/my*(H - t - bb);
+    sub = 'Boom = scores at least 3x his salary (10+ pts) in the game sims. Above the line, he booms more often than the field plays him: positive leverage.';
+    body = dfsScatter(Q.map(p => ({ p, x:p.own*100, y:p.boom*100, hl:dfsLev(p) > 2, rank:dfsLev(p) })),
+      { x1:mx, y1:my, xl:'FLEX ownership', yl:'boom chance', xf:pf, yf:pf, aria:'Boom chance against ownership', hlLab:'boom > owned',
+        tip:p => `${tipB(p)} · boom ${pct0(p.boom)} · leverage ${dfsLev(p) >= 0 ? '+' : '−'}${Math.abs(Math.round(dfsLev(p)))}`,
+        lines:[`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(m)}" y2="${Y(m)}" stroke="#98989f" stroke-dasharray="5 5"/><text x="${X(m) - 4}" y="${Y(m) + 16}" text-anchor="end" font-size="12" fill="#98989f">boom = owned</text>`] });
+  } else if (k === 'cp') {
+    const Q = P.filter(p => p.csal && p.s85 !== undefined), c = p => 1.5*p.s85, mo = dfsMed(Q.map(p => p.cown*100)), mc = dfsMed(Q.map(c));
+    const X1 = Math.max(...Q.map(p => p.cown*100))*1.08, Y1 = Math.max(...Q.map(c))*1.1;
+    const W = dashWidth(true), l = 40, r = 12, t = 14, bb = 40, H = 330, X = v => l + v/X1*(W - l - r), Y = v => H - bb - v/Y1*(H - t - bb);
+    sub = "Captain ceiling = his best-15% game in the sims, times 1.5. Top-left: big ceilings the field isn't captaining.";
+    body = dfsScatter(Q.map(p => ({ p, x:p.cown*100, y:c(p), hl:p.cown*100 < mo && c(p) > mc, rank:c(p) - p.cown*100 })),
+      { x1:X1, y1:Y1, xl:'Captain ownership', yl:'Captain ceiling (pts)', xf:pf, yf:v => R(v, 0), aria:'Captain ceiling against Captain ownership', hlLab:'leverage Captains',
+        tip:p => `${p.name} · Captain ${money(p.csal)} · ceiling ${R(c(p), 0)} · ${pct0(p.cown)} Captain owned`, shade:[0, mo, mc, Y1], shadeLab:'leverage Captains',
+        lines:[`<line x1="${X(mo)}" x2="${X(mo)}" y1="${t}" y2="${H - bb}" stroke="#98989f" stroke-dasharray="4 4"/><line x1="${l}" x2="${W - r}" y1="${Y(mc)}" y2="${Y(mc)}" stroke="#98989f" stroke-dasharray="4 4"/>`] });
+  } else if (k === 'tier') {
+    const tiers = show ? [['Under $3k', 0, 3000], ['$3k–$7k', 3000, 7000], ['$7k+', 7000, 1e9]] : [['Under $4.5k', 0, 4500], ['$4.5k–$6.5k', 4500, 6500], ['$6.5k+', 6500, 1e9]];
+    const vm = Math.max(...P.map(p => p.value)), mine = new Set(dfsMineIds());
+    sub = 'The best points per $1k at each price, for filling the last spots. Bar = value; the right side shows ownership.';
+    body = tiers.map(([n, lo, hi]) => { const l = P.filter(p => p.sal >= lo && p.sal < hi).sort((a, c) => c.value - a.value).slice(0, 6);
+      return l.length ? `<div class="sechead" style="margin:14px 0 6px">${n}</div>${l.map(p => `<div class="dfs-tb" data-dfp="${esc(p.id)}"><div class="n"><b>${esc(p.name)}${mine.has(p.id) ? ' <small class="in">✓</small>' : ''}</b><small>${p.pos} · ${money(p.sal)} · ${f1(p.pts)} pts</small></div>
+        <div class="bar"><i style="width:${R(p.value/vm*100, 1)}%"></i><span>${f1(p.value)}</span></div><div class="o">${pct0(p.own)}</div></div>`).join('')}` : ''; }).join('');
+  } else { sub = 'Above the dashed line = more points than the price usually buys.'; body = dfsChart(b.players, used) || '<p class="note">Not enough players to chart.</p>'; }
+  return `<div class="dcard dfs-ch"><h3>Value charts</h3><div class="fchips" style="margin:8px 0 6px">${list.map(([id, t]) => `<button class="fchip ${id === k ? 'on' : ''}" data-dfch="${id}">${t}</button>`).join('')}</div>
+    <div class="sub">${sub} Tap a player to add him to your lineup.</div>${body}</div>`;
+}
+
+/* ---------- my lineups + DraftKings export (v2.30) ---------- */
+const DFS_SLOTS = { classic:['QB','RB','RB','WR','WR','WR','TE','FLEX','DST'], showdown:['CPT','FLEX','FLEX','FLEX','FLEX','FLEX'] };
+S.dfsMine = store.get('nflslate.dfsmine', {}); S.dfsMineMsg = null;
+const saveMine = () => store.set('nflslate.dfsmine', S.dfsMine);
+function dfsMineCur(){
+  const f = S.dfsFile, k = dfsSlateKey(f), blank = () => DFS_SLOTS[f.type].map(() => null);
+  let m = S.dfsMine[k]; if (!m || !m.list || !m.list.length) m = S.dfsMine[k] = { act:0, list:[blank()] };
+  m.act = clamp(m.act, 0, m.list.length - 1); return m;
+}
+const dfsMineIds = () => S.dfsFile ? dfsMineCur().list[dfsMineCur().act].filter(Boolean) : [];
+const dfsFits = (slot, pos) => slot === pos || (slot === 'FLEX' && (S.dfsFile.type === 'showdown' || /RB|WR|TE/.test(pos)));
+/** Add to the open lineup: his own spot first, then FLEX; in Showdown the Captain spot only when asked (or when it's all that's left). Again = remove. */
+function dfsAdd(id, asCpt){
+  const m = dfsMineCur(), L = m.list[m.act], slots = DFS_SLOTS[S.dfsFile.type], p = _dfsB && _dfsB.players.find(x => x.id === id); if (!p) return;
+  const at = L.indexOf(id);
+  if (at >= 0 && (!asCpt || at === 0)) { L[at] = null; S.dfsMineMsg = null; saveMine(); render(); return; }
+  if (at >= 0) L[at] = null;
+  let i = asCpt ? 0 : slots.findIndex((s, j) => !L[j] && s === p.pos);
+  if (i < 0) i = slots.findIndex((s, j) => !L[j] && s !== 'CPT' && dfsFits(s, p.pos));
+  if (i < 0 && slots[0] === 'CPT' && !L[0]) i = 0;
+  if (i < 0) S.dfsMineMsg = `No open spot for a ${p.pos}. Tap a filled spot to clear it.`; else { L[i] = id; S.dfsMineMsg = null; }
+  saveMine(); render();
+}
+function dfsMineSum(L){
+  const slots = DFS_SLOTS[S.dfsFile.type], by = new Map(_dfsB.players.map(p => [p.id, p]));
+  const ps = L.map((id, i) => ({ i, slot:slots[i], id, p:id ? by.get(id) : null, k:slots[i] === 'CPT' ? 1.5 : 1 })), f = ps.filter(x => x.p);
+  const sal = f.reduce((a, x) => a + (x.k > 1 ? x.p.csal : x.p.sal), 0), r = { ps, n:f.length, sal, pts:f.reduce((a, x) => a + x.p.pts*x.k, 0),
+    own:f.reduce((a, x) => a + (x.k > 1 ? x.p.cown : x.p.own), 0), gone:ps.filter(x => x.id && !x.p).length };
+  r.full = r.n === slots.length && sal <= 50000;
+  if (f.length && f.every(x => x.p.sim)) { const tot = new Float32Array(DFS_SIM.n); for (const x of f) for (let j = 0; j < tot.length; j++) tot[j] += x.k*x.p.sim[j];
+    r.typ = dfsQuant(tot, 0.5); r.top = dfsQuant(tot, 0.9); }
+  return r;
+}
+function dfsMineHtml(){
+  const m = dfsMineCur(), s = dfsMineSum(m.list[m.act]), left = 50000 - s.sal, show = S.dfsFile.type === 'showdown';
+  return `<div class="dcard dfs-mine" id="dfsMine"><div class="dfl-h"><h3>My lineups</h3><div class="dfl-p">${f1(s.pts)} <span>pts</span></div></div>
+    <div class="fchips" style="margin:8px 0">${m.list.map((L, i) => { const n = L.filter(Boolean).length;
+      return `<button class="fchip ${i === m.act ? 'on' : ''}" data-dfml="${i}">Lineup ${i + 1}${n === L.length ? ' ✓' : n ? ` · ${n}/${L.length}` : ''}</button>`; }).join('')}
+      ${m.list.length < 10 ? '<button class="fchip" data-dfml="new">+ New</button>' : ''}</div>
+    <div class="sub" style="margin-bottom:2px"><b style="color:${left < 0 ? 'var(--r)' : 'inherit'}">${money(Math.abs(left))} ${left < 0 ? 'over the cap' : 'left'}</b> · ${s.n} of ${s.ps.length} filled · ${Math.round(s.own*100)}% total ownership${s.n ? ' · tap a player to remove' : ''}</div>
+    ${s.typ !== undefined ? `<div class="sub">Sims: typical ${R(s.typ, 0)}, best 10% ${R(s.top, 0)}+</div>` : ''}
+    ${S.dfsMineMsg ? `<div class="dfs-q">${esc(S.dfsMineMsg)}</div>` : ''}${s.gone ? `<div class="dfs-q">${s.gone} player${s.gone > 1 ? 's were' : ' was'} excluded or ruled out. Tap to clear.</div>` : ''}
+    ${s.ps.map(x => x.p ? `<div class="dfl-r" data-dfrm="${x.i}"><span class="sl">${x.slot}</span><span class="nm">${esc(x.p.name)}${x.p.q ? ' <b class="qq">Q</b>' : ''}<small>${x.p.pos} · ${x.p.team} ${x.p.team === x.p.g.home ? 'vs' : '@'} ${x.p.opp}</small></span>
+        <span class="sa">${money(x.k > 1 ? x.p.csal : x.p.sal)}<small>${pct0(x.k > 1 ? x.p.cown : x.p.own)} own</small></span><span class="pt">${f1(x.p.pts*x.k)}</span></div>`
+      : `<div class="dfl-r empty-slot" ${x.id ? `data-dfrm="${x.i}"` : ''}><span class="sl">${x.slot}</span><span class="nm">${x.id ? 'No longer in the pool' : `<small>Tap + on a ${x.slot === 'FLEX' ? (show ? 'player' : 'RB, WR or TE') : x.slot === 'CPT' ? 'player, then Make Captain in his panel' : x.slot}</small>`}</span><span class="sa"></span><span class="pt"></span></div>`).join('')}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${s.n ? '<button class="btn" data-dfml="clear">Clear</button>' : ''}${m.list.length > 1 ? '<button class="btn" data-dfml="del">Delete this lineup</button>' : ''}</div></div>`;
+}
+/** Every finished lineup on screen, in DraftKings' upload layout: slot headers, player IDs. */
+function dfsExport(){
+  const f = S.dfsFile, slots = DFS_SLOTS[f.type], by = new Map(_dfsB.players.map(p => [p.id, p])), rows = [];
+  const L = S.dfsLineups && S.dfsLineups.wk === S.week ? S.dfsLineups.list : [];
+  for (const l of L) rows.push(l.map(x => ({ slot:x.slot, p:by.get(x.id) })));
+  for (const l of dfsMineCur().list) { const s = dfsMineSum(l); if (s.full && !s.gone) rows.push(s.ps.map(x => ({ slot:x.slot, p:x.p }))); }
+  const ok = rows.filter(r => r.every(x => x.p && (x.slot === 'CPT' ? x.p.cid : x.p.fid)));
+  return { n:ok.length, bad:rows.length - ok.length, noIds:!f.players.some(p => p.fid),
+    csv:[slots.join(','), ...ok.map(r => r.map(x => x.slot === 'CPT' ? x.p.cid : x.p.fid).join(','))].join('\n') };
+}
+function dfsExportHtml(){
+  const x = dfsExport();
+  return `<div class="dfs-ex"><button class="btn pull" id="dfsEx" ${x.n && !x.noIds ? '' : 'disabled'}>Export to DraftKings${x.n ? ` (${x.n} lineup${x.n > 1 ? 's' : ''})` : ''}</button>
+    <span class="note">${x.noIds ? 'This salary file was saved before export existed. Upload it again to export.'
+      : x.n ? 'Generated lineups plus your finished ones. On draftkings.com (in a browser), open your Lineups page, choose Upload, and pick this file.' : 'Generate lineups or finish one of yours to export.'}</span></div>`;
 }
 
 function dfsOwnHtml(){
@@ -3458,7 +3605,7 @@ function renderDfs(){
   const key = { pts:p => -p.pts, value:p => -p.value, ceil:p => -p.ceil, floor:p => -p.floor, sal:p => -p.sal, own:p => -p.own, lev:p => -dfsLev(p), boom:p => -(p.boom || 0) }[D.sort] || (p => -p.pts);
   const list = b.players.filter(p => D.pos === 'ALL' || (D.pos === 'FLEX' ? /RB|WR|TE/.test(p.pos) : p.pos === D.pos)).sort((x, y) => key(x) - key(y));
   const shown = S.dfsAll ? list : list.slice(0, 40), chip = (on, a, t) => `<button class="fchip ${on ? 'on' : ''}" ${a}>${t}</button>`;
-  const stacks = show ? [] : dfsStacks(b.players);
+  const stacks = show ? [] : dfsStacks(b.players), mineIds = new Set(dfsMineIds()), ms = dfsMineSum(dfsMineCur().list[dfsMineCur().act]);
   m.innerHTML = `<div class="dcard"><div class="dfs-top"><div><h3>${show ? 'Showdown' : 'Classic'} · ${b.games.length} game${b.games.length > 1 ? 's' : ''}</h3>
         <div class="sub" style="margin-bottom:0">${b.players.length} players · ${show ? 'Captain + 5 FLEX' : 'QB, 2 RB, 3 WR, TE, FLEX, DST'} · $50,000</div></div>${up}</div>${err}${dfsStatus(b)}
       <div class="dfs-ctl"><div class="dfs-sl"><div class="dfs-lb"><span>Cash</span><b id="dfsMd">${dfsMode(D.gpp)}</b><span>GPP</span></div><input type="range" id="dfsG" min="0" max="100" step="5" value="${D.gpp}" aria-label="Cash to tournament"></div>
@@ -3469,26 +3616,39 @@ function renderDfs(){
     <div id="dfsOut" >${L ? (L.list.length ? `<div class="sechead">${L.list.length} lineups, best first</div><div class="dgrid">${L.list.map(dfsLineupHtml).join('')}</div>`
         + (L.list.length < 5 ? `<div class="note" style="margin-top:10px">Only ${L.list.length} fit your settings.</div>` : '')
       : `<div class="empty"><b>No lineup fits those settings.</b><br>Remove a lock or loosen the stack. A defense can't be paired against your own QB.</div>`) : ''}</div>
+    ${dfsExportHtml()}
+    <div class="sechead">Pick your own</div>${dfsCharts(b, used)}<div style="height:14px"></div>${dfsMineHtml()}
     <div class="sechead">Players</div>
     <div class="dfs-f"><div class="fchips">${['ALL', 'QB', 'RB', 'WR', 'TE', ...(show ? ['K'] : ['FLEX']), 'DST'].map(p => chip(D.pos === p, `data-dfpos="${p}"`, p === 'ALL' ? 'All' : p)).join('')}</div>
       <select id="dfsS" aria-label="Sort players">${[['pts', 'Points'], ['value', 'Value per $1k'], ['ceil', 'Ceiling'], ['floor', 'Floor'], ['sal', 'Salary'], ['own', 'Ownership'], ...(show ? [['lev', 'Leverage'], ['boom', 'Boom chance']] : [])].map(([k, t]) => `<option value="${k}" ${D.sort === k ? 'selected' : ''}>Sort: ${t}</option>`).join('')}</select></div>
-    <div class="dfs-t">${shown.map(p => { const lk = D.lock.includes(p.id) || D.cpt === p.id, ct = D.cut.includes(p.id);
-      return `<div class="dfs-r ${ct ? 'cut' : ''}" data-dfp="${esc(p.id)}"><div class="n"><b>${esc(p.name)}</b>${p.q ? ' <b class="qq">Q</b>' : ''}<small>${p.pos} · ${p.team} ${p.team === p.g.home ? 'vs' : '@'} ${p.opp} · ${money(p.sal)}</small></div>
-        <div class="x"><b>${f1(p.pts)}</b><small>${R(p.floor, 0)}–${R(p.ceil, 0)}</small></div><div class="x v"><b>${f1(p.value)}</b><small>per $1k</small></div><div class="x o"><b>${pct0(p.own)}</b><small>${show && p.boom !== undefined ? `lev ${dfsLev(p) >= 0 ? '+' : '−'}${Math.abs(Math.round(dfsLev(p)))}` : 'owned'}</small></div>
+    <div class="dfs-t"><div class="dfs-r hd" aria-hidden="true"><div class="n">Player</div><div class="x">Pts<small>range</small></div><div class="x v">Value<small>pts per $1k</small></div>
+        <div class="x o">Own<small>${show ? 'leverage' : 'projected'}</small></div><div class="x hk">Add</div><div class="x hk">Lock</div><div class="x hk">Out</div></div>
+      ${shown.map(p => { const lk = D.lock.includes(p.id) || D.cpt === p.id, ct = D.cut.includes(p.id), inM = mineIds.has(p.id);
+      return `<div class="dfs-r ${ct ? 'cut' : ''}" data-dfp="${esc(p.id)}"><div class="n"><b>${esc(p.name)}</b>${p.q ? ' <b class="qq">Q</b>' : ''}<small>${p.pos} · ${p.team} ${p.team === p.g.home ? 'vs' : '@'} ${p.opp} · ${money(p.sal)}<span class="vm"> · ${f1(p.value)}/$1k</span></small></div>
+        <div class="x"><b>${f1(p.pts)}</b><small>${R(p.floor, 0)}–${R(p.ceil, 0)}</small></div><div class="x v"><b>${f1(p.value)}</b></div><div class="x o"><b>${pct0(p.own)}</b><small>${show && p.boom !== undefined ? `${dfsLev(p) >= 0 ? '+' : '−'}${Math.abs(Math.round(dfsLev(p)))}` : ''}</small></div>
+        <button class="ic add ${inM ? 'on' : ''}" data-dfa="${esc(p.id)}" aria-label="${inM ? 'Remove' : 'Add'} ${esc(p.name)} ${inM ? 'from' : 'to'} my lineup" aria-pressed="${inM}">${inM ? '−' : '+'}</button>
         <button class="ic ${lk ? 'on' : ''}" data-dfk="lock|${esc(p.id)}" aria-label="Lock ${esc(p.name)}" aria-pressed="${lk}">✓</button><button class="ic bad ${ct ? 'on' : ''}" data-dfk="cut|${esc(p.id)}" aria-label="Exclude ${esc(p.name)}" aria-pressed="${ct}">✕</button></div>`; }).join('')}</div>
     ${list.length > shown.length ? `<button class="btn" id="dfsMore" style="width:100%;margin-top:8px">Show all ${list.length}</button>` : ''}
     ${b.out.length ? `<details class="gx" style="margin-top:12px"><summary>${b.out.length} ruled out<span class="sm">not used</span><span class="cv">›</span></summary><div class="gxb note">${b.out.map(p => `${esc(p.name)} (${esc(p.why)})`).join(', ')}.</div></details>` : ''}
     ${b.miss.length ? `<div class="note" style="margin-top:8px"><b>No projection:</b> ${b.miss.map(p => esc(p.name)).join(', ')}. Not enough data, so they can't be picked.</div>` : ''}
     ${stacks.length ? `<div class="sechead">Top stacks by value</div><div class="dgrid">${stacks.map(s => `<div class="dcard"><div class="dfl-h"><h3>${s.q.team} ${s.q.team === s.q.g.home ? 'vs' : '@'} ${s.q.opp}</h3><div class="dfl-p">${f1(s.pts)} <span>pts</span></div></div>
         <div class="sub" style="margin-bottom:4px">${s.all.map(p => esc(p.name)).join(' + ')}</div><div class="foot" style="margin-top:0">${money(s.sal)} · ${f1(s.val)} per $1k · ceiling ${R(s.ceil, 0)} · team total ${R(s.tp, 1)}</div></div>`).join('')}</div>` : ''}
-    ${dfsChart(b.players, used)}<div style="height:12px"></div>${dfsOwnHtml()}<div style="height:12px"></div>${DFS_HOW}`;
+    <div style="height:12px"></div>${dfsOwnHtml()}<div style="height:12px"></div>${DFS_HOW}
+    ${ms.n ? `<div style="height:56px"></div><button class="dfs-bar" id="dfsBar">My lineup ${dfsMineCur().act + 1} · ${ms.n}/${ms.ps.length} · <b style="color:${ms.sal > 50000 ? 'var(--r)' : 'inherit'}">${money(Math.abs(50000 - ms.sal))} ${ms.sal > 50000 ? 'over' : 'left'}</b> · ${f1(ms.pts)} pts</button>` : ''}`;
   wireUp(); dfsOwnWire();
+  if ($('dfsBar')) $('dfsBar').onclick = () => { const el = $('dfsMine'); window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight - 8, behavior:'smooth' }); };
+  if ($('dfsEx')) $('dfsEx').onclick = () => { const x = dfsExport(); if (x.n) dfsDownload(`dk-lineups-${(S.dfsFile.date || new Date().toISOString().slice(0, 10))}.csv`, x.csv); };
   const set = (k, v) => { D[k] = v; saveDfs(); render(); };
   $('dfsG').oninput = e => { D.gpp = +e.target.value; $('dfsMd').textContent = dfsMode(D.gpp); $('dfsGn').textContent = dfsGNote(D.gpp, show); }; $('dfsG').onchange = () => { saveDfs(); render(); };
   $('dfsS').onchange = e => set('sort', e.target.value); $('dfsGo').onclick = dfsRun;
   if ($('dfsMore')) $('dfsMore').onclick = () => { S.dfsAll = true; render(); };
   const on = (a, fn) => m.querySelectorAll(`[data-${a}]`).forEach(el => el.onclick = ev => { ev.stopPropagation(); fn(el.getAttribute('data-' + a)); });
   on('dfst', v => set('stack', +v)); on('dfbk', () => set('back', !D.back)); on('dfpos', v => { S.dfsAll = false; set('pos', v); });
+  on('dfch', v => set('chart', v)); on('dfa', v => dfsAdd(v)); on('dfrm', v => { const mm = dfsMineCur(); mm.list[mm.act][+v] = null; S.dfsMineMsg = null; saveMine(); render(); });
+  on('dfml', v => { const mm = dfsMineCur(), blank = DFS_SLOTS[f.type].map(() => null);
+    if (v === 'new') { mm.list.push(blank); mm.act = mm.list.length - 1; } else if (v === 'clear') mm.list[mm.act] = blank;
+    else if (v === 'del') { mm.list.splice(mm.act, 1); mm.act = Math.max(0, mm.act - 1); } else mm.act = +v;
+    S.dfsMineMsg = null; saveMine(); render(); });
   on('dfu', v => dfsMark(v.slice(v.indexOf('|') + 1), v.split('|')[0])); on('dfk', v => dfsMark(v.slice(v.indexOf('|') + 1), v.split('|')[0])); on('dfp', dfsPlayerPanel);
   m.querySelectorAll('svg [data-tip]').forEach(el => el.onmouseenter = () => { el.closest('.dcard').querySelector('.dtip').textContent = el.dataset.tip; });
 }
