@@ -536,7 +536,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.33</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.34</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -1852,6 +1852,9 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', 
 /* Not part of the board's health check: a missing ratings file hides the strip
    and says why on the Team Ratings tab, but never marks the board unreliable. */
 function loadMatchup(){
+  /* v2.34: optional extras for the charts. Missing files just hide their chart. */
+  if (!S.gl) dataFile(`gamelog-${SEASON}.json`).then(d => { S.gl = d; }).catch(() => {});
+  if (!S.rh) dataFile(`ratings-history-${SEASON}.json`).then(d => { S.rh = d; }).catch(() => {});
   dataFile(`matchup-ratings-${SEASON}.json`)
     .then(d => { S.mr = d; S.mrErr = null; _mrRank = null; })
     .catch(e => { S.mr = null; S.mrErr = e.message; })
@@ -2294,6 +2297,7 @@ function openTeamRatingsIn(t){
       <span style="font-family:var(--fc);font-size:20px;font-weight:700;color:var(--g)">${ord(rk.overall[t])} overall</span>
       <button class="btn" onclick="closeDetail()" aria-label="Close">✕</button></div>
     <div class="note" style="margin-bottom:12px;color:var(--t)">${teamBlurb(t, rk)}.</div>
+    ${rankTrend(t)}
     <div class="sec"><div class="rwrap" style="background:none;border:none"><table class="mtbl">
       <tr><th>Unit</th><th>Rating</th><th>Rank</th><th>Yards/play</th><th>Before pull</th><th>G</th><th>Plays</th></tr>
       ${rows}</table></div></div>
@@ -3806,7 +3810,8 @@ function renderRecord(){
   <div class="note" style="margin:10px 0 4px">Wins and losses take hundreds of plays to mean much.
     <b>CLV</b> — how the price moved between when the play was logged and your last odds pull before kickoff —
     is the faster signal: consistently beating the close says the edges are real even through a losing week.
-    The close is only as fresh as your last pull.</div>`;
+    The close is only as fresh as your last pull.</div>
+  ${calCard(list)}`;
 
   const helping = helpingHtml(list, S.rec.filter(p => f === 'bets' ? p.bet : p.source !== 'manual'));
   const mk = {};
@@ -3892,6 +3897,8 @@ function helpingHtml(list, withOff){
 
 function wireRecord(){
   document.querySelectorAll('[data-rf]').forEach(el => el.onclick = () => { S.recFilter = el.dataset.rf; render(); });
+  document.querySelectorAll('[data-cal]').forEach(el => el.onclick = () => { S.calMkt = el.dataset.cal; render(); });
+  document.querySelectorAll('[data-calset]').forEach(el => el.onclick = () => { S.calSet = el.dataset.calset; render(); });
 }
 
 /* ---------- detail panels ---------- */
@@ -3909,6 +3916,126 @@ function marketHtml(p){
       Fair price is the median of ${p.fair_books || 0} book${p.fair_books===1?'':'s'}' own no-vig odds at ${p.line}.
       ${p.n_lines>1?`Books posted ${p.n_lines} different lines spanning ${p.line_spread}.`:''}</div>`;
 }
+/* ===================================================================== */
+/* v2.34 CHARTS: last games vs line · rank by week · calibration          */
+/* ===================================================================== */
+/* gamelog row: [season, week, opp, pass yds, rush yds, rec yds, receptions] */
+const GL_COL = { player_pass_yds:3, player_rush_yds:4, player_reception_yds:5, player_receptions:6 };
+
+/** Prop panel: his last 8 games against today's line. Green = cleared it. */
+function glChart(e){
+  const p = e.prop, pid = pidOf(p.player), rows = S.gl && pid ? S.gl.players[pid] : null, c = GL_COL[p.market];
+  if (!rows || !rows.length || c === undefined) return '';
+  const last = rows.slice(-8), vals = last.map(r => r[c]);
+  const line = p.line, proj = e.pj.mean, hits = vals.filter(v => v > line).length;
+  const avg = vals.reduce((a,b) => a+b, 0) / vals.length;
+  const W = 340, H = 170, L = 12 + 6.5*String(line).length, B = 34, T = 16, top = Math.max(line, proj, ...vals) * 1.12 || 1;
+  const y = v => T + (H - T - B) * (1 - v / top), bw = (W - L - 6) / last.length;
+  const bars = last.map((r, i) => {
+    const v = r[c], x = L + i*bw + bw*0.15, w = bw*0.7, over = v > line, old = r[0] !== SEASON;
+    return `<rect x="${x}" y="${y(v)}" width="${w}" height="${Math.max(1, H - B - y(v))}" rx="3"
+        fill="${over ? 'var(--gr)' : '#5a5a5e'}" ${old ? 'fill-opacity=".45"' : ''}/>
+      <text x="${x + w/2}" y="${y(v) - 4}" text-anchor="middle" font-size="10.5" fill="${over ? 'var(--gr)' : 'var(--t3)'}">${v}</text>
+      <text x="${x + w/2}" y="${H - B + 14}" text-anchor="middle" font-size="10" fill="var(--t3)">${esc(r[2])}</text>
+      <text x="${x + w/2}" y="${H - B + 27}" text-anchor="middle" font-size="9" fill="var(--t3)" opacity=".75">${old ? "'" + String(r[0]).slice(2) + ' ' : 'wk '}${r[1]}</text>`; }).join('');
+  const old = last.filter(r => r[0] !== SEASON).length;
+  return `<div class="sec"><h3>Last ${last.length} games vs today's line</h3>
+    <div class="note" style="margin-bottom:6px"><b style="color:var(--t)">Cleared ${line} in ${hits} of ${last.length}</b>
+      · average ${R(avg,1)} · model says ${R(proj,1)}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block" role="img"
+      aria-label="Last ${last.length} games: cleared ${line} in ${hits}">
+      ${bars}
+      <line x1="${L-4}" x2="${W-4}" y1="${y(line)}" y2="${y(line)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="${L-6}" y="${y(line)+4}" text-anchor="end" font-size="10.5" fill="#fff">${line}</text>
+      <line x1="${L-4}" x2="${W-4}" y1="${y(proj)}" y2="${y(proj)}" stroke="var(--g)" stroke-width="1.5" stroke-dasharray="1.5 3"/>
+    </svg>
+    <div class="note" style="font-size:12.5px;margin-top:2px"><span style="color:#fff">- - DK line</span> &nbsp;
+      <span style="color:var(--g)">··· model</span> &nbsp; <span style="color:var(--gr)">■ cleared</span> <span style="color:#8e8e93">■ didn't</span>
+      ${old ? ` &nbsp; faded = ${PRIOR_SEASON}` : ''}</div>
+    <div class="note" style="font-size:12.5px;margin-top:4px">Context, not part of the model's math — the projection already uses his rates.
+      Games he left early count as they happened.</div></div>`;
+}
+
+/** Team panel: season rank week by week (ratings as they stood going into each week). */
+function rankTrend(t){
+  if (!S.rh || !S.rh.weeks) return '';
+  const wks = Object.keys(S.rh.weeks).map(Number).sort((a,b) => a-b);
+  if (wks.length < 3) return '';
+  const units = [['Run O',0,1],['Run D',1,-1],['Pass O',2,1],['Pass D',3,-1]];   // def: allowing less = better
+  const cells = units.map(([l, i, sgn]) => {
+    const pts = wks.map((w, j) => { const W = S.rh.weeks[w], me = W[t]; if (!me) return null;
+      return [j, 1 + Object.values(W).filter(v => v[i]*sgn > me[i]*sgn + 1e-9).length]; }).filter(Boolean);
+    if (pts.length < 2) return '';
+    const w = 150, h = 54, X = j => 4 + (w-8) * j/(wks.length-1), Y = r => 4 + (h-8) * (r-1)/31;
+    const now = pts[pts.length-1][1], ago = (pts[pts.length-5] || pts[0])[1], d = ago - now;
+    const col = now <= 8 ? 'var(--gr)' : now >= 25 ? 'var(--r)' : 'var(--g)';
+    return `<div style="background:var(--bg3);border-radius:12px;padding:10px 12px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-weight:600;color:var(--t2);font-size:14px">${l}</span>
+        <span style="margin-left:auto;font-family:var(--fc);font-size:22px;font-weight:700;color:${col}">${ord(now)}</span></div>
+      <svg viewBox="0 0 ${w} ${h}" style="width:100%;display:block;margin:4px 0" aria-hidden="true">
+        <rect x="0" y="${Y(1)-2}" width="${w}" height="${Y(8)-Y(1)+2}" fill="var(--grd)"/>
+        <rect x="0" y="${Y(25)}" width="${w}" height="${Y(32)-Y(25)+2}" fill="var(--rd)"/>
+        <polyline points="${pts.map(([j,r]) => X(j)+','+Y(r)).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="${X(pts[pts.length-1][0])}" cy="${Y(now)}" r="3.5" fill="${col}"/></svg>
+      <div style="font-size:12.5px;color:${d>0?'var(--gr)':d<0?'var(--r)':'var(--t3)'}">${d>0?'▲ up '+d:d<0?'▼ down '+(-d):'no change'}
+        <span style="color:var(--t3)">in the last 4 weeks</span></div></div>`;
+  }).join('');
+  return `<div class="sec"><h3>Rank by week</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${cells}</div>
+    <div class="note" style="margin-top:6px;font-size:12.5px">Higher line = better (1st at the top). Green band = top 8, red = bottom 8.
+      Full-season ratings as they stood each week, so the latest point can differ a little from a Last 3/5 view.</div></div>`;
+}
+
+/** Record tab: did the model's percentages come true? One row per confidence band:
+    orange mark = what the model said on average, bar = how often those plays actually won. */
+const CAL_BANDS = [[.50,.54,'50–54%'],[.54,.58,'54–58%'],[.58,.62,'58–62%'],[.62,1.01,'62%+']];
+const BREAK_EVEN = 0.524;
+function calCard(list){
+  const mk = S.calMkt || 'all', set = S.calSet || 'clean';
+  /* "clean" = plays with none of the shaky flags — what the board shows now that Skip shaky is on.
+     Before week 13 shaky plays sat on the board and lost heavily, which would otherwise swamp this. */
+  const base = S.recFilter === 'bets' ? list : S.rec.filter(p => p.source !== 'manual');
+  const pool = set === 'clean' ? base.filter(p => !(p.badges || []).some(isShakyText)) : base;
+  const g = pool.filter(p => /^(win|loss)$/.test(p.result) && p.p !== null && p.p !== undefined && (mk === 'all' || p.market === mk));
+  const bands = CAL_BANDS.map(([lo, hi, l]) => { const ps = g.filter(p => p.p >= lo && p.p < hi);
+    const won = ps.filter(p => p.result === 'win').length;
+    return { l, n:ps.length, won, said: ps.length ? ps.reduce((s,p) => s + p.p, 0)/ps.length : null, hit: ps.length ? won/ps.length : null }; });
+  const lo = 0.20, hi = 0.85, pos = v => clamp((v - lo)/(hi - lo), 0, 1) * 100;
+  const rows = bands.filter(b => b.n).map(b => {
+    const good = b.hit >= BREAK_EVEN, few = b.n < 30;
+    return `<div style="margin:12px 0">
+      <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px">
+        <span><b>Model said ${b.l}</b> <span style="color:var(--t3)">· ${b.n} plays${few ? ' · too few to judge' : ''}</span></span>
+        <span style="font-weight:700;color:${good ? 'var(--gr)' : 'var(--r)'}">won ${Math.round(b.hit*100)}%</span></div>
+      <div style="position:relative;height:16px;background:var(--bg4);border-radius:8px;${few ? 'opacity:.55' : ''}">
+        <div style="position:absolute;left:0;top:0;bottom:0;width:${pos(b.hit)}%;border-radius:8px;background:${good ? 'var(--gr)' : 'var(--r)'}"></div>
+        <div style="position:absolute;top:-3px;bottom:-3px;left:calc(${pos(BREAK_EVEN)}% - 1px);border-left:2px dashed #fff;opacity:.8"></div>
+        <div title="model said" style="position:absolute;top:-5px;bottom:-5px;width:4px;border-radius:2px;left:calc(${pos(b.said)}% - 2px);background:var(--g)"></div>
+      </div></div>`; }).join('');
+  const chips = [['all','All'], ...Object.entries(MKT).map(([k, m]) => [k, m.label])].map(([k, l]) =>
+    `<span class="fchip ${mk === k ? 'on' : ''}" data-cal="${k}">${l}</span>`).join('');
+  const sets = [['clean','Clean plays (board now)'], ['all','Everything logged']].map(([k, l]) =>
+    `<span class="fchip ${set === k ? 'on' : ''}" data-calset="${k}">${l}</span>`).join('');
+  const big = bands.filter(b => b.n >= 30).sort((a,b) => b.n - a.n)[0];
+  const verdict = !big ? 'Not enough graded plays yet.'
+    : `When the model said about <b>${Math.round(big.said*100)}%</b>, those plays won <b>${Math.round(big.hit*100)}%</b> of the time` +
+      (big.hit < big.said - 0.05 ? ' — so far it has been <b style="color:var(--r)">too confident</b>.' : big.hit > big.said + 0.05 ? ' — so far it has been more right than it claimed.' : ' — about right so far.') + (big.n < 100 ? ' <span style="color:var(--t3)">Still a small sample.</span>' : '');
+  return `<div class="dcard full" style="background:var(--bg2);border:1px solid var(--b1);border-radius:14px;padding:14px 16px;margin:14px 0">
+    <h3 style="margin:0 0 4px">Does the model's % come true?</h3>
+    <div class="note" style="margin-bottom:8px">Like a weather forecast: on days it says 60% rain, it should rain about 6 days in 10.
+      If the model says 55%, those plays should win about 55 in 100.</div>
+    <div class="fchips" style="margin:6px 0 4px">${sets}</div>
+    <div class="fchips" style="margin:6px 0 4px">${chips}</div>
+    <div style="font-size:15px;margin:10px 0 2px">${verdict}</div>
+    ${rows || '<div class="note">No graded plays for this market yet.</div>'}
+    <div class="note" style="font-size:12.5px;margin-top:8px">
+      <span style="color:var(--g)">▮ orange mark</span> = what the model said ·
+      <b>bar</b> = how often they actually won ·
+      <span style="color:#fff">┆ white dash</span> = 52.4%, break-even at −110.
+      Bar short of the orange mark = too confident. Wins and losses only.
+      <b>Clean plays</b> leaves out anything flagged role / short game / script / vacated — the ones Skip shaky keeps off the board.</div></div>`;
+}
+
 function openEdge(i){ const e = _edges[i]; if (e) openEdgeObj(e); }
 function betBtnHtml(e){
   const i = _edges.indexOf(e);
@@ -3946,6 +4073,7 @@ function openEdgeObj(e){
           : e.fair.hold !== null && e.fair.hold !== undefined ? `${p.on_dk ? 'DraftKings' : 'Book'} hold on this prop: ${e.fair.hold}%.` : ''}
       </div></div>
 
+    ${glChart(e)}
     ${whyHtml(e)}
     ${Math.abs(b.pts) > 12 ? `<div class="sec"><div class="warn">
       <b>${R(Math.abs(b.pts),1)}-point edge is larger than this model can credibly produce.</b>

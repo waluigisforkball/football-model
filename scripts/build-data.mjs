@@ -251,6 +251,34 @@ async function dfsJob(season) {
   return dfsFile({ season, pbp, players: W.parseCSV(players), teams: W.parseCSV(teams), games: W.parseCSV(games) });
 }
 
+/** Per-game stat lines for the prop panel's "last games vs today's line" chart.
+    Skill players only. Current season in full, plus last season's final 8 games so
+    the chart isn't empty in September. Row: [season, week, opponent, pass yds, rush yds, rec yds, receptions]. */
+const GL_POS = new Set(['QB', 'RB', 'WR', 'TE', 'FB']);
+async function gamelogFile(season, prior) {
+  const out = {};
+  for (const [s, keep] of [[prior, 8], [season, 99]]) {
+    let rows;
+    try { rows = W.parseCSV(await text(`stats_player/stats_player_week_${s}.csv`)); }
+    catch (e) { if (/404/.test(e.message) && s === season) continue; throw e; }
+    const by = new Map();
+    for (const r of rows) {
+      if (!GL_POS.has(r.position) || !r.player_id) continue;
+      if (r.season_type !== 'REG' && r.season_type !== 'POST') continue;
+      const n = v => Math.round(+v || 0);
+      const row = [s, +r.week, r.opponent_team || '', n(r.passing_yards), n(r.rushing_yards), n(r.receiving_yards), n(r.receptions)];
+      if (!by.has(r.player_id)) by.set(r.player_id, []);
+      by.get(r.player_id).push(row);
+    }
+    for (const [id, list] of by) {
+      list.sort((a, b) => a[1] - b[1]);
+      (out[id] = out[id] || []).push(...list.slice(-keep));
+    }
+  }
+  return { season, cols: ['season', 'week', 'opp', 'pass_yds', 'rush_yds', 'rec_yds', 'rec'],
+           players: Object.fromEntries(Object.keys(out).sort().map(k => [k, out[k]])) };
+}
+
 async function statsThroughWeek(season) {
   const rows = W.parseCSV(await text(`stats_team/stats_team_week_${season}.csv`));
   return rows.filter(r => r.season_type === 'REG').reduce((m, r) => Math.max(m, +r.week || 0), 0);
@@ -292,6 +320,7 @@ await job(`roster-${SEASON}.json`,      () => rosterFile(SEASON));
 await job(`team-weeks-${PRIOR}.json`,  () => teamWeeksFile(PRIOR));
 await job(`team-weeks-${SEASON}.json`, () => teamWeeksFile(SEASON));
 await job(`snaps-${SEASON}.json`,      () => snapsFile(SEASON, PRIOR));
+await job(`gamelog-${SEASON}.json`,    () => gamelogFile(SEASON, PRIOR));
 await job(`matchup-ratings-${SEASON}.json`, () => matchupFile(SEASON));
 await job(`ratings-history-${SEASON}.json`, () => historyFile(SEASON));
 await job(`ratings-check-${SEASON}.json`, () => checkFile(SEASON));
