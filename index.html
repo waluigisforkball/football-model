@@ -536,7 +536,7 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.32</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.33</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
     <div class="hbtns">
@@ -2870,7 +2870,7 @@ function dfsClassic(pool, o){
 }
 
 function dfsShowdown(pool, o){
-  const need = pool.filter(p => p.lock || p.cpt).length, mustC = pool.find(p => p.cpt), lineups = [];
+  const need = pool.filter(p => p.lock || p.cpt).length, mustC = pool.find(p => p.cpt) || o.forceC || null, lineups = [];   // forceC: Generate's pick (v2.33)
   const caps = pool.filter(p => p.csal && (!mustC || p === mustC) && !(o.noCpt && o.noCpt.has(p) && p !== mustC));
   const all = pool.slice().sort((a, b) => b.val - a.val);
   const C = caps.map(c => { const list = all.filter(p => p !== c), t = dfsTables(list, 5), L = c.lock || c.cpt ? DFS_LOCK : 0;
@@ -3285,7 +3285,7 @@ async function dfsRun(){
              val:base - w*pen*p.own + boom + (lock ? DFS_LOCK : 0), cval:show ? 1.5*(base + boom) - w*pen*3*p.cown : undefined }; });
   pool.forEach(x => { x.v0 = x.val; x.c0 = x.cval; });
   const stack = show && D.gpp >= 80 ? Math.max(1, D.stack) : D.stack, q = 0.45 + 0.45*D.gpp/100;
-  let cap = Math.max(1, Math.ceil((1 - 0.6*v)*N)), ccap = Math.max(1, Math.ceil((0.5 - 0.25*v)*N));
+  let cap = Math.max(1, Math.ceil((1 - 0.6*v)*N)); const ccap = Math.max(1, Math.ceil((0.45 - 0.3*v)*N));     // the Captain cap is never loosened
   const NS = DFS_SIM.n, cnt = new Map(), ccnt = new Map(), chosen = [], out = []; let relaxed = false;
   // each team's offensive points in every simulated game, to find runs that share a script
   let tt = null;
@@ -3310,11 +3310,24 @@ async function dfsRun(){
     }
     let got = null;
     for (let tries = 0; !got && tries < 4; tries++) {
-      if (tries) { const st = Math.max(1, Math.round(N*0.1)); cap += st; ccap += st; relaxed = true; }              // a single game runs out of players fast: loosen the caps rather than stop
+      if (tries) { cap += Math.max(1, Math.round(N*0.1)); relaxed = true; }              // a single game runs out of players fast: loosen the player cap rather than stop
       const free = pool.filter(x => x.lock || (cnt.get(x) || 0) < cap);
       if (show) {
         const noCpt = new Set(pool.filter(x => !x.cpt && (ccnt.get(x) || 0) >= ccap));
-        const cand = dfsShowdown(free, { n:k ? 8 : 40, diff:1, stack, back:D.back, nodes:k ? 1.5e6 : 1.5e7, prior:chosen, noCpt });
+        let cand = [];
+        if (!k || pool.some(x => x.cpt)) cand = dfsShowdown(free, { n:k ? 8 : 40, diff:1, stack, back:D.back, nodes:k ? 1.5e6 : 1.5e7, prior:chosen, noCpt });
+        else {
+          // pick this lineup's Captain first: a weighted draw among everyone under the Captain cap, by Captain value in
+          // this script (wider variance = flatter odds), then build the best 5 FLEX around him
+          const top = Math.max(...free.map(x => x.ref.pts));        // realistic Captains only: within reach of the slate's best projection
+          const el = free.filter(x => x.csal && x.cval !== undefined && !noCpt.has(x) && x.ref.pts >= (0.45 - 0.2*v)*top), T = 1.5 + 5*v, mx = Math.max(...el.map(x => x.cval));
+          const bag = el.map(x => ({ x, w:Math.exp((x.cval - mx)/T) }));
+          for (let t = 0; t < 6 && !cand.length && bag.length; t++) {
+            let r = R.u()*bag.reduce((a, y) => a + y.w, 0), j = 0; while (j < bag.length - 1 && (r -= bag[j].w) > 0) j++;
+            const c = bag.splice(j, 1)[0].x;
+            cand = dfsShowdown(free, { n:4, diff:1, stack, back:D.back, nodes:4e5, prior:chosen, noCpt, forceC:c });
+          }
+        }
         const idx = runs || null, M = idx ? idx.length : NS;
         // each candidate is scored on the same simulated games (this lineup's script), so stacks that boom together rise
         const sc = cand.map(l => { const tot = new Float32Array(M);
@@ -3335,7 +3348,7 @@ async function dfsRun(){
   const el = $('dfsOut'); if (el) window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight, behavior:'smooth' });
 }
 function dfsVNote(v, show, n){
-  const x = clamp(v/100, 0, 1), cap = Math.min(100, Math.round(Math.max(1, Math.ceil((1 - 0.6*x)*n))/n*100)), cc = Math.round(Math.max(1, Math.ceil((0.5 - 0.25*x)*n))/n*100);
+  const x = clamp(v/100, 0, 1), cap = Math.min(100, Math.round(Math.max(1, Math.ceil((1 - 0.6*x)*n))/n*100)), cc = Math.round(Math.max(1, Math.ceil((0.45 - 0.3*x)*n))/n*100);
   return `Lineup 1 is the model's best. ${v ? `The rest are each built for a different ${show ? 'simulated game' : 'set of game scores'} with a ${x < 0.34 ? 'small' : x < 0.67 ? 'medium' : 'big'} shake to every player.` : 'The rest are the next best, no shake.'}`
     + ` No player in more than ${cap}% of lineups${show ? `, no Captain in more than ${cc}%` : ''}.`;
 }
@@ -3349,7 +3362,7 @@ function dfsExpoHtml(L){
     return `<tr data-dfp="${esc(r.p.id)}" style="cursor:pointer"><td>${esc(r.p.name)}<small style="display:block;color:var(--t3)">${r.p.pos} · ${money(r.p.sal)}</small></td>
       <td><b>${Math.round(r.t*100)}%</b>${show && r.c ? `<small style="display:block;color:var(--t3)">CPT ${Math.round(r.c*100)}%</small>` : ''}</td><td>${pct0(r.fld)}</td>
       <td style="color:${Math.abs(d) < 5 ? 'var(--t3)' : d > 0 ? 'var(--g)' : '#64d2ff'}">${d >= 0 ? '+' : '−'}${Math.abs(Math.round(d))}</td></tr>`; };
-  return `<details class="gx" style="margin-top:12px" ${S.dfsExpoOpen ? 'open' : ''} id="dfsExpo"><summary>Exposure across ${n} lineups<span class="sm">${rows.length} players used</span><span class="cv">›</span></summary><div class="gxb">
+  return `<details class="gx" style="margin-top:12px" ${S.dfsExpoOpen ? 'open' : ''} id="dfsExpo"><summary>Exposure across ${n} lineups<span class="sm">${rows.length} players${show ? ` · ${rows.filter(r => r.c).length} Captains` : ''}</span><span class="cv">›</span></summary><div class="gxb">
     <p class="note" style="margin-top:0">Your share of lineups vs the field's projected ownership${show ? ' (Captain + FLEX)' : ''}. Orange = you're heavier than the field, blue = lighter.</p>
     <table class="dfs-ot"><tr><th>Player</th><th>Your lineups</th><th>Field</th><th>vs field</th></tr>${rows.map(row).join('')}</table></div></details>`;
 }
