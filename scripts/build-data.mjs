@@ -26,6 +26,7 @@ import zlib from 'node:zlib';
 import { parsePbp, matchupRatings, teamInfo, ratingsHistory } from './matchup-ratings.mjs';
 import { tagPlays, gameCheck } from './ratings-check.mjs';
 import { dfsFile, DFS_COLS } from './dfs-data.mjs';
+import { dvpFile } from './dvp-data.mjs';
 
 const ROOT    = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT     = path.join(ROOT, 'data');
@@ -251,6 +252,13 @@ async function dfsJob(season) {
   return dfsFile({ season, pbp, players: W.parseCSV(players), teams: W.parseCSV(teams), games: W.parseCSV(games) });
 }
 
+/** DFS Matchups tab: every team-game's DraftKings points by role (see dvp-data.mjs). No play-by-play needed. */
+async function dvpJob(season) {
+  const [players, teams, games] = await Promise.all([
+    text(`stats_player/stats_player_week_${season}.csv`), text(`stats_team/stats_team_week_${season}.csv`), text('schedules/games.csv')]);
+  return dvpFile({ season, players: W.parseCSV(players), teams: W.parseCSV(teams), games: W.parseCSV(games) });
+}
+
 /** Per-game stat lines for the prop panel's "last games vs today's line" chart.
     Skill players only. Current season in full, plus last season's final 8 games so
     the chart isn't empty in September. Row: [season, week, opponent, pass yds, rush yds, rec yds, receptions]. */
@@ -328,6 +336,8 @@ await job(`ratings-check-${SEASON}.json`, () => checkFile(SEASON));
 if (fs.existsSync(path.join(OUT, `dfs-${PRIOR}.json`))) files.push(`dfs-${PRIOR}.json`);
 else await job(`dfs-${PRIOR}.json`, () => dfsJob(PRIOR));
 await job(`dfs-${SEASON}.json`, () => dfsJob(SEASON));
+await job(`dvp-${PRIOR}.json`, () => dvpJob(PRIOR));      // cheap (no play-by-play), so rebuilt like the other priors
+await job(`dvp-${SEASON}.json`, () => dvpJob(SEASON));
 // Grading depends on the worker being up. A worker hiccup must never block the
 // rate tables from committing, so its failure is logged, not fatal.
 { const n = errors.length;

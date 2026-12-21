@@ -526,6 +526,15 @@ textarea{color:var(--t)}
 .dfs-tb .bar span{position:relative;font-size:13px;font-weight:700;padding-left:8px;line-height:22px}.dfs-tb .o{text-align:right;color:var(--t2);font-size:14px}
 .dfs-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:40;background:#2c2c2e;color:var(--t1);border:1px solid var(--g);border-radius:999px;padding:10px 16px;font-size:14.5px;box-shadow:0 6px 24px rgba(0,0,0,.6);cursor:pointer;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}
 .mkc{margin-left:6px;font:inherit;font-size:12px;font-weight:700;color:var(--g);background:var(--gd);border:1px solid var(--g);border-radius:999px;padding:2px 9px;cursor:pointer;vertical-align:2px}
+.mode{display:inline-flex;background:var(--bg3);border:1px solid #3a3a3c;border-radius:999px;padding:3px;gap:2px}
+.mode button{font:inherit;font-size:14.5px;font-weight:600;color:var(--t2);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px}
+.mode button.on{background:var(--g);color:#000}
+.tab[data-m="dfs"]{display:none}body.dfsmode .tab[data-m="dfs"]{display:inline-block}body.dfsmode .tab[data-m="bet"]{display:none}
+body.dfsmode #bPull,body.dfsmode #bBet,body.dfsmode #bRun{display:none}
+@media(max-width:600px){body.dfsmode .hbtns{grid-template-columns:repeat(3,1fr)}.mode button{padding:6px 12px;font-size:14px}}
+.dvp-r{display:grid;grid-template-columns:34px minmax(0,1fr) 64px auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid rgba(58,58,60,.5);font-size:15px}
+.dvp-r[data-dfp]{cursor:pointer}.dvp-r .gr{width:30px;height:30px;border:1.5px solid;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:16px}
+.dvp-r small{display:block;font-size:13px;color:var(--t3)}.dvp-r small.lt{display:inline;font-size:12px}.dvp-r .x{text-align:right}.dvp-r .x b{font-size:15.5px}
 .dfs-r:last-child{border-bottom:none}.dfs-r .x{text-align:right}.dfs-r.cut .n,.dfs-r.cut .x{opacity:.4}
 .dfs-r .ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--b1);background:var(--bg3);color:var(--t3);font-size:15px;cursor:pointer;padding:0}
 .dfs-r .ic.on{background:var(--gd);border-color:var(--g);color:var(--g)}.dfs-r .ic.bad.on{background:var(--rd);border-color:var(--r);color:var(--r)}
@@ -536,9 +545,10 @@ textarea{color:var(--t)}
 
 <div class="hdr">
   <div class="hdr-top">
-    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.34</span>
+    <div class="logo">NFL <span>Slate</span></div><span style="font-family:var(--fm);font-size:12px;color:var(--t3);align-self:flex-end;padding-bottom:3px">v2.35</span>
     <div class="wk"><button id="wPrev">‹</button><div class="lbl" id="wLbl">Week —</div><button id="wNext">›</button></div>
     <div class="spacer"></div>
+    <div class="mode" role="group" aria-label="Mode"><button data-mode="bet" class="on">Betting</button><button data-mode="dfs">DFS</button></div>
     <div class="hbtns">
       <button class="btn pull" id="bPull" title="Fetch this week's prop odds (spends API credits)">↓ Pull odds</button>
       <button class="btn bm" id="bBet" title="Build a parlay from the board at DraftKings prices">🎟 Bet maker</button>
@@ -549,12 +559,14 @@ textarea{color:var(--t)}
     </div>
   </div>
   <div class="tabs">
-    <button class="tab on" data-tab="edges">Edges</button>
-    <button class="tab" data-tab="dash">Dashboard</button>
-    <button class="tab" data-tab="dfs">DFS</button>
-    <button class="tab" data-tab="slate">Slate</button>
-    <button class="tab" data-tab="ratings"><span class="tl">Team </span>Ratings</button>
-    <button class="tab" data-tab="record">Record</button>
+    <button class="tab on" data-tab="edges" data-m="bet">Edges</button>
+    <button class="tab" data-tab="dash" data-m="bet">Dashboard</button>
+    <button class="tab" data-tab="slate" data-m="bet">Slate</button>
+    <button class="tab" data-tab="ratings" data-m="bet"><span class="tl">Team </span>Ratings</button>
+    <button class="tab" data-tab="record" data-m="bet">Record</button>
+    <button class="tab" data-tab="dfs" data-m="dfs">Lineups</button>
+    <button class="tab" data-tab="dfsm" data-m="dfs">Matchups</button>
+    <button class="tab" data-tab="dfso" data-m="dfs">Ownership<span class="tl"> check</span></button>
   </div>
 </div>
 
@@ -2544,6 +2556,8 @@ function render(){
   if (S.tab === 'ratings'){ renderRatings(); return; }
   if (S.tab === 'dash'){ renderDash(); return; }
   if (S.tab === 'dfs'){ renderDfs(); return; }
+  if (S.tab === 'dfsm'){ renderDvp(); return; }
+  if (S.tab === 'dfso'){ renderDfsOwnTab(); return; }
 
   if (S.tab === 'slate'){
     loadGameData();                                    // snap shares decide which injuries are notable
@@ -3653,6 +3667,127 @@ function dfsOwnWire(){
 const DFS_HOW = `<details class="gx dfs-how"><summary>How to get the salary file<span class="cv">›</span></summary><div class="gxb"><ol class="note" style="margin:0;padding-left:20px">
   <li>On draftkings.com (use a browser, not the app), open <b>NFL</b> and pick a <b>Classic</b> or <b>Showdown Captain Mode</b> contest.</li>
   <li>Open the lineup builder and tap <b>Export to CSV</b> by the player list.</li><li>Upload that file here. It stays on this device.</li></ol></div></details>`;
+/* ---------- DFS Matchups tab (v2.35) ----------
+   Each team's DraftKings points by role, game by game (data/dvp-<season>.json: roles set by who got the work
+   that game), read from both sides: what an offense's WR1s score, and what a defense gives up to WR1s.
+   Both are opponent-adjusted the Team Ratings way: each game is compared with what that opponent usually
+   does in its OTHER games, then shrunk toward 0 on few games (g/(g+2)). A matchup's edge = offense edge +
+   defense edge, graded within its role. Display only: it doesn't move projections or lineups. */
+const DVP_R = ['QB', 'RB1', 'RB2', 'WR1', 'WR2', 'WR3', 'TE1', 'DST', 'K'];
+S.dvpWin = store.get('nflslate.dvpwin', 'season'); S.dvpRole = store.get('nflslate.dvprole', 'ALL'); S.dvpGame = null; S.dvpSort = 'grade'; S.dvpAll = false; S.dvpRank = 'WR1';
+function loadDvp(){
+  if (S.dvpP) return S.dvpP;
+  return S.dvpP = Promise.all([dataFile(`dvp-${SEASON}.json`).catch(() => null), dataFile(`dvp-${PRIOR_SEASON}.json`).catch(() => null)])
+    .then(([c, p]) => { S.dvp = { cur:c, prior:p }; render(); }).catch(e => { S.dvpErr = e.message; render(); });
+}
+function dvpCalc(d, win){
+  const rows = d.rows.map((r, i) => ({ w:r[0], t:r[1], opp:r[2], v:r.slice(3), ids:d.ids[i] || [] }));
+  const byT = new Map(), byD = new Map(), push = (m, k, r) => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
+  for (const r of rows) { push(byT, r.t, r); push(byD, r.opp, r); }
+  const sel = l => win ? l.slice(-win) : l, nR = DVP_R.length, mean = (l, i) => l.length ? l.reduce((a, r) => a + r.v[i], 0)/l.length : 0;
+  const tot = (m, k, i) => { const l = m.get(k) || []; return [l.reduce((a, r) => a + r.v[i], 0), l.length]; };
+  const out = { off:{}, def:{}, L:[], teams:[...byT.keys()].sort() };
+  for (let i = 0; i < nR; i++) out.L[i] = mean(rows, i);
+  for (const t of out.teams) {
+    const o = sel(byT.get(t) || []), df = sel(byD.get(t) || []);
+    out.off[t] = DVP_R.map((_, i) => { const raw = mean(o, i);
+      const adj = o.length ? o.reduce((a, r) => { const [s, n] = tot(byD, r.opp, i); return a + r.v[i] - (n > 1 ? (s - r.v[i])/(n - 1) : out.L[i]); }, 0)/o.length : 0;
+      return { raw, adj:adj*o.length/(o.length + 2), g:o.length }; });
+    out.def[t] = DVP_R.map((_, i) => { const raw = mean(df, i);
+      const adj = df.length ? df.reduce((a, r) => { const [s, n] = tot(byT, r.t, i); return a + r.v[i] - (n > 1 ? (s - r.v[i])/(n - 1) : out.L[i]); }, 0)/df.length : 0;
+      return { raw, adj:adj*df.length/(df.length + 2), g:df.length }; });
+    out.off[t].last = (byT.get(t) || []).slice(-3);
+  }
+  for (let i = 0; i < nR; i++) {       // ranks: offense 1 = scores most; defense 1 = gives up most (softest)
+    [...out.teams].sort((a, b) => out.off[b][i].adj - out.off[a][i].adj).forEach((t, k) => out.off[t][i].rk = k + 1);
+    [...out.teams].sort((a, b) => out.def[b][i].adj - out.def[a][i].adj).forEach((t, k) => out.def[t][i].rk = k + 1);
+  }
+  return out;
+}
+const dvpGradeOf = z => z >= 1 ? 'A' : z >= 0.35 ? 'B' : z > -0.35 ? 'C' : z > -1 ? 'D' : 'F';
+/** Who fills a role this week: from the uploaded salary file's projections when there is one, else last game's holder. */
+function dvpHolder(t, i, d, C){
+  const role = DVP_R[i];
+  if (_dfsB && S.dfsFile) {
+    const ps = _dfsB.players.filter(p => p.team === t), pos = role.replace(/\d/, ''), n = +(role.match(/\d/) || [1])[0];
+    const key = pos === 'QB' ? p => p.py || 0 : pos === 'RB' ? p => (p.ry || 0)/4.3 + (p.rec || 0) : p => (p.rec || 0) + (p.cy || 0)/40;
+    const l = ps.filter(p => p.pos === pos).sort((a, b) => key(b) - key(a));
+    if (l.length >= n) return { p:l[n - 1], name:l[n - 1].name, from:'proj' };
+  }
+  if (i >= 7) return null;
+  const last = C.off[t] && C.off[t].last, r = last && last[last.length - 1], id = r && r.ids[i];
+  return id ? { name:d.names[id] || id, from:'last' } : null;
+}
+function renderDvp(){
+  const m = $('main');
+  if (S.dvpErr) { m.innerHTML = `<div class="empty"><b>Matchup data didn't load.</b><br><br>${esc(S.dvpErr)}</div>`; return; }
+  if (!S.dvp) { loadDvp(); m.innerHTML = '<div class="empty"><span class="spin"></span> loading…</div>'; return; }
+  const win = S.dvpWin, d = win === 'prior' ? S.dvp.prior : S.dvp.cur;
+  if (!d || !d.rows.length) { m.innerHTML = `<div class="empty"><b>No ${win === 'prior' ? 'last-season' : 'season'} matchup data yet.</b><br><br>The nightly build writes it; try Last season.</div>`; return; }
+  if (S.dfsFile && !_dfsB) { if (S.dfsCur) { try { _dfsB = dfsBoard(); } catch(e) {} } else loadDfs(); }    // salaries + projections for the role holders
+  const C = dvpCalc(d, win === 'l5' ? 5 : win === 'l3' ? 3 : 0), chip = (on, a, t) => `<button class="fchip ${on ? 'on' : ''}" ${a}>${t}</button>`;
+  const slateGames = S.dfsFile && _dfsB && _dfsB.games.length ? _dfsB.games : (S.games || []);
+  const games = (slateGames.length ? slateGames : []).filter(g => g && g.away && g.home && C.off[g.away] && C.off[g.home]);
+  const roles = S.dvpRole === 'ALL' ? DVP_R.map((_, i) => i) : [DVP_R.indexOf(S.dvpRole)];
+  // every role matchup on the board: edge = offense edge + defense edge; graded against the spread of that role's edges league-wide
+  // the defense counts fully, the offense's own form half: a matchup grade is mostly about the opponent (salary already prices the offense)
+  const mix = (o, d) => 0.5*o.adj + d.adj;
+  const sd = DVP_R.map((_, i) => { const e = []; for (const a of C.teams) for (const b of C.teams) if (a !== b) e.push(mix(C.off[a][i], C.def[b][i]));
+    const mu = e.reduce((x, y) => x + y, 0)/e.length; return Math.sqrt(e.reduce((x, y) => x + (y - mu)**2, 0)/e.length) || 1; });
+  const list = [];
+  for (const g of games) for (const [t, o] of [[g.away, g.home], [g.home, g.away]]) for (const i of roles) {
+    const of = C.off[t][i], df = C.def[o][i], edge = mix(of, df), h = dvpHolder(t, i, d, C);
+    const sal = h && h.p ? h.p.sal : null;
+    list.push({ g, t, o, i, of, df, edge, z:edge/sd[i], grade:df.adj < 0 && edge/sd[i] >= 0.35 ? 'B' : dvpGradeOf(edge/sd[i]), h, boost:df.adj, per:sal ? df.adj/(sal/1000) : null, sal });
+  }
+  const gameKey = g => g.away + '@' + g.home, shownL = list.filter(x => !S.dvpGame || gameKey(x.g) === S.dvpGame);
+  const hasSal = shownL.some(x => x.per !== null);
+  if (S.dvpSort === 'per' && hasSal) shownL.sort((a, b) => (b.per ?? -99) - (a.per ?? -99)); else shownL.sort((a, b) => b.z - a.z);
+  const winLab = { season:'this season', l5:'last 5 games', l3:'last 3 games', prior:`${PRIOR_SEASON} season` }[win];
+  const gc = { A:'var(--g)', B:'var(--g)', C:'var(--t3)', D:'#64d2ff', F:'#64d2ff' };
+  const sg = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1), sg2 = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  const row = x => { const role = DVP_R[x.i], defLab = role === 'DST' ? `${x.o} offense gives up` : `${x.o} allows`;
+    return `<div class="dvp-r" ${x.h && x.h.p ? `data-dfp="${esc(x.h.p.id)}"` : ''}><span class="gr" style="color:${gc[x.grade]};border-color:${gc[x.grade]}">${x.grade}</span>
+      <div class="n"><b>${x.h ? esc(x.h.name) : `${x.t} ${role}`}</b>${x.h && x.h.from === 'last' ? ' <small class="lt">last game</small>' : ''}
+        <small>${x.t} ${role} vs ${x.o} · ${x.t} ${role}s ${ord(x.of.rk)} · ${defLab} ${x.df.rk <= 16 ? ord(x.df.rk) + ' most' : ord(33 - x.df.rk) + ' least'}</small></div>
+      <div class="x"><b style="color:${x.boost >= 0 ? 'var(--g)' : '#64d2ff'}">${sg(x.boost)}</b><small>pts vs avg</small></div>
+      ${hasSal ? `<div class="x"><b>${x.per === null ? '—' : sg2(x.per)}</b><small>${x.sal ? money(x.sal) : 'per $1k'}</small></div>` : ''}</div>`; };
+  const ri = DVP_R.indexOf(S.dvpRank), rk = C.teams.map(t => ({ t, o:C.off[t][ri], d:C.def[t][ri] }));
+  const rkSort = S.dvpRkSort === 'def' ? (a, b) => a.d.rk - b.d.rk : (a, b) => a.o.rk - b.o.rk;
+  const nSal = Object.values(S.dfsOwn.slates).length;
+  m.innerHTML = `<div class="dcard"><h3>Matchups by role</h3>
+      <div class="sub">DraftKings points by role, from both sides: what each offense's WR1 (RB1, TE1…) scores, and what each defense gives up to that role. Roles go by who got the work each game: the WR with the most targets is that game's WR1. Both sides are adjusted for the opponents they've faced. Context only: this doesn't change projections or lineups.</div>
+      <div class="dfs-ln" style="margin-top:12px"><span class="l">Built from</span>${[['season', 'Season'], ['l5', 'Last 5'], ['l3', 'Last 3'], ['prior', String(PRIOR_SEASON)]].map(([k, t]) => chip(win === k, `data-dvw="${k}"`, t)).join('')}</div>
+      <div class="dfs-ln"><span class="l">Role</span>${['ALL', ...DVP_R].map(r => chip(S.dvpRole === r, `data-dvr="${r}"`, r === 'ALL' ? 'All' : r)).join('')}</div>
+      ${games.length ? `<div class="dfs-ln"><span class="l">Game</span>${chip(!S.dvpGame, 'data-dvg=""', 'All')}${games.map(g => chip(S.dvpGame === gameKey(g), `data-dvg="${gameKey(g)}"`, `${g.away} @ ${g.home}`)).join('')}</div>` : ''}
+    </div>
+    <div class="sechead">Best matchups ${S.dfsFile ? 'on your slate' : 'this week'}</div>
+    ${games.length ? `<div class="dcard"><div class="dfs-ln" style="margin-top:0"><span class="l">Sort</span>${chip(S.dvpSort !== 'per' || !hasSal, 'data-dvs="grade"', 'Grade')}${hasSal ? chip(S.dvpSort === 'per', 'data-dvs="per"', 'Boost per $1k') : ''}</div>
+      <div class="note" style="margin:4px 0 8px">Grade = how soft the defense is for this role, plus half-weight for how the offense's ${S.dvpRole === 'ALL' ? 'role' : S.dvpRole} has scored, vs every other pairing at that role. Against a tougher-than-average defense the best grade is B. <b>Pts vs avg</b> = what the defense gives up beyond a typical one (${winLab}).${hasSal ? ' <b>Per $1k</b> divides that by this week\'s salary.' : ' Upload a DraftKings salary file on Lineups to see salaries and boost per $1k.'}</div>
+      ${(S.dvpAll ? shownL : shownL.slice(0, 25)).map(row).join('')}
+      ${shownL.length > 25 && !S.dvpAll ? `<button class="btn" id="dvpMore" style="width:100%;margin-top:10px">Show all ${shownL.length}</button>` : ''}</div>`
+      : `<div class="empty">No games on the board this week. Pick a week with games, or upload a salary file on Lineups.</div>`}
+    <div class="sechead">Rankings</div>
+    <div class="dcard"><div class="dfs-ln" style="margin-top:0"><span class="l">Role</span>${DVP_R.map(r => chip(S.dvpRank === r, `data-dvk="${r}"`, r)).join('')}</div>
+      <div class="dfs-ln"><span class="l">Sort</span>${chip(S.dvpRkSort !== 'def', 'data-dvks="off"', 'Best offenses')}${chip(S.dvpRkSort === 'def', 'data-dvks="def"', 'Softest defenses')}</div>
+      <table class="dfs-ot" style="margin-top:8px"><tr><th>Team</th><th>${S.dvpRank === 'DST' ? 'Its DST scores' : `${S.dvpRank}s score`}</th><th>${S.dvpRank === 'DST' ? 'Its offense gives up' : `Allows to ${S.dvpRank}s`}</th></tr>
+        ${rk.sort(rkSort).map(x => `<tr><td>${teamBadge(x.t, 20)} ${x.t}</td><td><b>${x.o.raw.toFixed(1)}</b> <small style="color:var(--t3)">${ord(x.o.rk)}</small></td>
+          <td><b>${x.d.raw.toFixed(1)}</b> <small style="color:var(--t3)">${ord(x.d.rk)}</small></td></tr>`).join('')}</table>
+      <div class="note">DK points per game (${winLab}). Ranks use the opponent-adjusted numbers, so a team can rank above one with a bigger raw average.</div></div>
+    <div class="note" style="margin-top:12px">Salary history: ${nSal} slate${nSal === 1 ? '' : 's'} saved on this device. Each salary file you generate lineups from is kept, building toward true points-per-dollar history by role for next season.</div>`;
+  const on = (k, fn) => m.querySelectorAll(`[data-${k}]`).forEach(el => el.onclick = () => fn(el.dataset[k.replace(/-([a-z])/g, (_, c) => c.toUpperCase())]));
+  on('dvw', v => { S.dvpWin = v; store.set('nflslate.dvpwin', v); render(); });
+  on('dvr', v => { S.dvpRole = v; store.set('nflslate.dvprole', v); S.dvpAll = false; render(); });
+  on('dvg', v => { S.dvpGame = v || null; render(); }); on('dvs', v => { S.dvpSort = v; render(); });
+  on('dvk', v => { S.dvpRank = v; render(); }); on('dvks', v => { S.dvpRkSort = v; render(); });
+  on('dfp', v => dfsPlayerPanel(v));
+  if ($('dvpMore')) $('dvpMore').onclick = () => { S.dvpAll = true; render(); };
+}
+function renderDfsOwnTab(){
+  const m = $('main'); S.dfsOwnOpen = true;
+  m.innerHTML = dfsOwnHtml(); dfsOwnWire();
+}
+
 function renderDfs(){
   const m = $('main'), f = S.dfsFile;
   if (S.dfsErr) { m.innerHTML = `<div class="empty"><b>DFS data didn't load.</b><br><br>${esc(S.dfsErr)}<br>Press ↺ Refresh to retry.</div>`; return; }
@@ -3716,7 +3851,7 @@ function renderDfs(){
     ${b.miss.length ? `<div class="note" style="margin-top:8px"><b>No projection:</b> ${b.miss.map(p => esc(p.name)).join(', ')}. Not enough data, so they can't be picked.</div>` : ''}
     ${stacks.length ? `<div class="sechead">Top stacks by value</div><div class="dgrid">${stacks.map(s => `<div class="dcard"><div class="dfl-h"><h3>${s.q.team} ${s.q.team === s.q.g.home ? 'vs' : '@'} ${s.q.opp}</h3><div class="dfl-p">${f1(s.pts)} <span>pts</span></div></div>
         <div class="sub" style="margin-bottom:4px">${s.all.map(p => esc(p.name)).join(' + ')}</div><div class="foot" style="margin-top:0">${money(s.sal)} · ${f1(s.val)} per $1k · ceiling ${R(s.ceil, 0)} · team total ${R(s.tp, 1)}</div></div>`).join('')}</div>` : ''}
-    <div style="height:12px"></div>${dfsOwnHtml()}<div style="height:12px"></div>${DFS_HOW}
+    <div style="height:12px"></div>${DFS_HOW}
     ${ms.n ? `<div style="height:56px"></div><button class="dfs-bar" id="dfsBar">My lineup ${dfsMineCur().act + 1} · ${ms.n}/${ms.ps.length} · <b style="color:${ms.sal > 50000 ? 'var(--r)' : 'inherit'}">${money(Math.abs(50000 - ms.sal))} ${ms.sal > 50000 ? 'over' : 'left'}</b> · ${f1(ms.pts)} pts</button>` : ''}`;
   wireUp(); dfsOwnWire();
   if ($('dfsBar')) $('dfsBar').onclick = () => { const el = $('dfsMine'); window.scrollTo({ top:el.getBoundingClientRect().top + window.scrollY - document.querySelector('.hdr').offsetHeight - 8, behavior:'smooth' }); };
@@ -4888,10 +5023,22 @@ $('detail').onclick = e => { if (e.target.id === 'detail') closeDetail(); };
 $('modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   if (S.game) { history.replaceState(null,'',location.pathname); S.game = null; }
-  S.tab = t.dataset.tab;
+  S.tab = t.dataset.tab; store.set('nflslate.tab.' + S.mode, S.tab);
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   render();
 });
+/* Betting / DFS mode (v2.35): each mode has its own tab row and remembers its last tab. */
+function setMode(md, quiet){
+  S.mode = md === 'dfs' ? 'dfs' : 'bet'; store.set('nflslate.mode', S.mode);
+  document.body.classList.toggle('dfsmode', S.mode === 'dfs');
+  document.querySelectorAll('.mode button').forEach(b => b.classList.toggle('on', b.dataset.mode === S.mode));
+  const ok = [...document.querySelectorAll('.tab')].filter(t => t.dataset.m === S.mode).map(t => t.dataset.tab);
+  if (!ok.includes(S.tab)) { const last = store.get('nflslate.tab.' + S.mode, null); S.tab = ok.includes(last) ? last : ok[0]; }
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.dataset.tab === S.tab));
+  if (!quiet) { if (S.game) { history.replaceState(null,'',location.pathname); S.game = null; } render(); window.scrollTo(0, 0); }
+}
+document.querySelectorAll('.mode button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode(store.get('nflslate.mode', 'bet'), true);
 
 $('bPull').onclick = () => {
   const age = S.propsMeta ? Math.round((S.propsMeta.age_s||0)/60) : null;
